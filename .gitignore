@@ -218,3 +218,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Patient data, frozen identifier manifests and generated experiment outputs
+data/raw/*
+!data/raw/.gitkeep
+data/interim/
+data/processed/
+data/splits/
+artifacts/

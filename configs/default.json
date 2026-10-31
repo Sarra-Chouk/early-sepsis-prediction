@@ -1,0 +1,28 @@
+{
+  "name": "phase0",
+  "seed": 42,
+  "seeds": [42, 123, 2026],
+  "deterministic": true,
+  "split": {
+    "train": 0.7,
+    "validation": 0.2,
+    "test": 0.1,
+    "seed": 42,
+    "stratify_by": [],
+    "hospital_column": "hospital",
+    "held_out_hospitals": []
+  },
+  "temporal": {
+    "step_hours": 1,
+    "window_hours": 24,
+    "target": "original_physionet_label",
+    "warning_horizon_hours": null,
+    "graph_mode": "inductive"
+  },
+  "evaluation": {
+    "threshold": 0.5,
+    "refractory_hours": 0,
+    "alert_matching": "negative_patients",
+    "lead_window_hours": null
+  }
+}

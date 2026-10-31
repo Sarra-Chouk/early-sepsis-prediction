@@ -1,0 +1,2 @@
+# Preserve bytes of the licensed upstream scorer so provenance hashes survive checkout.
+src/evaluation/_official/* -text
