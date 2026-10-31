@@ -74,7 +74,7 @@ require a versioned specification and tests before implementation.
 Model/hyperparameter selection, feature selection, calibration, graph tuning and
 threshold tuning use training/validation only. Freeze model, preprocessing,
 threshold and evaluation protocol before opening the held-out test partition.
-`ExperimentRun.save_metrics` rejects test selection and requires `frozen=True`
+`save_metrics(run, metrics, ...)` rejects test selection and requires `frozen=True`
 for final test recording. It allows only one test record per run. This is an
 accidental-misuse guard, not access control: no library can prevent a researcher
 from reading local test data or repeatedly creating new runs. Keep the test

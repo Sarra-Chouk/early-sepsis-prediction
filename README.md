@@ -2,8 +2,8 @@
 
 Phase 0 provides reproducibility, leakage boundaries and evaluation interfaces.
 This task has **not** downloaded real PhysioNet 2019 data. No EDA, preprocessing
-choice, graph construction or model training has been performed. Existing empty
-notebooks and model/training entrypoints remain placeholders.
+choice, graph construction or model training has been performed. Existing notebooks and
+model/training entrypoints remain placeholders with explanatory module docstrings.
 
 ## Installation and verification
 
@@ -66,7 +66,24 @@ BLAS threading, Python/package versions or backends is not guaranteed.
 
 ## Configuration and splits
 
-Load with `load_config("configs/default.json")`. Unknown keys fail rather than
+Load with `load_config("configs/default.json")`. Configurations, splits and runs
+are plain dictionaries; access values with `config["seed"]`, `split["train"]`
+and `run["path"]`. Use functions rather than custom classes. For example:
+
+```python
+from src.utils.config import load_config, split_config
+from src.utils.artifacts import create_run, save_metrics
+
+config = load_config()
+other_split_settings = split_config(seed=123)
+# run = create_run("artifacts", config, split, "pending-v1")
+# save_metrics(run, metrics, partition="validation", purpose="selection", model_id="model-v1")
+```
+
+Keep course code straightforward: named functions, explicit loops and detailed
+docstrings explaining inputs, outputs and methodological choices. Do not define
+custom classes or use comprehensions. Library objects such as sklearn estimators
+and Matplotlib axes remain useful inputs and outputs. Unknown keys fail rather than
 being ignored. Default experiment seed is 42; predefined repeated experiment
 seeds are 42, 123, 2026. Select an active experiment seed in a copied config.
 The split seed is independent: normally keep it fixed across model seeds for
@@ -90,19 +107,19 @@ This deliberately overrides the nominal test fraction. Document this protocol
 change. Never choose held-out systems after inspecting model performance.
 
 ```python
-from src.data.split_data import split_patients, PatientSplit
+from src.data.split_data import split_patients, save_split, load_split, assert_cohort
 from src.utils.config import load_config
 
 config = load_config("configs/default.json")
 # patient_table is a reviewed one-row-per-patient registry, once data are available.
-# split = split_patients(patient_table, config.split)
-# split.save("data/splits/cohort-v1.json")  # parent directory must exist
-# split = PatientSplit.load("data/splits/cohort-v1.json")
+# split = split_patients(patient_table, config["split"])
+# save_split(split, "data/splits/cohort-v1.json")  # parent directory must exist
+# split = load_split("data/splits/cohort-v1.json")
 ```
 
 Manifests store exact patient IDs, split rules, a cohort-metadata fingerprint and
 a content hash. Save is write-once; reload detects corruption. Reuse the frozen
-manifest and call `assert_cohort` before applying it to a loaded patient universe.
+manifest and call `assert_cohort(split, patient_ids)` before applying it to a loaded patient universe.
 Changed cohort metadata requires regenerating/reviewing a new manifest; do not
 overwrite one. Identifier manifests are sensitive local data and are ignored.
 
@@ -117,12 +134,15 @@ All aggregations must consume this causal window; labels are never predictors.
 Common label/metadata names are rejected, but investigators must review the
 allowlist for aliases and indirect outcome proxies too.
 
-`TrainOnlyTransformer` clones a caller-selected sklearn transformer, requires
-exactly the training patient universe at fit, rejects refit and records split ID.
+`fit_preprocessor(transformer, X, patient_ids, split)` clones and fits a
+caller-selected sklearn transformer using exactly the training patient universe.
+It returns a dictionary containing the fitted transformer and split ID.
+`transform_data(preprocessor, X, patient_ids, split)` applies it without refitting
+and rejects a mismatched split.
 The same rule applies to imputation, scaling, encoders, feature selection,
 dimensionality reduction and any learned graph parameters. In cross-validation,
-create fold-local splits and fit fresh transformations in each fold. The wrapper
-does not establish temporal availability; use the causal input contract first.
+create fold-local splits and fit fresh transformations in each fold. These functions
+do not establish temporal availability; use the causal input contract first.
 Missingness policies and preprocessing methods remain undecided.
 
 Original PhysioNet labels are preserved. An early-warning horizon is a separate
@@ -191,14 +211,14 @@ Save probability predictions as CSV with patient ID, prediction hour, partition,
 original label, probability, thresholded alarm and model ID. Save model and
 fitted preprocessing only after actual training, using joblib for sklearn and
 state dicts plus architecture config for PyTorch. Never load untrusted pickle
-files. Register each existing artifact with `run.register(relative_path, kind=...,
+files. Register each existing artifact with `register_artifact(run, relative_path, kind=...,
 model_id=..., hyperparameters=...)`. Metadata links its checksum to model ID,
 hyperparameters, preprocessing version, split, seed and code revision. Use a
 shared model ID for model, pipeline, prediction and metric artifacts; register
 the hyperparameter JSON too. Model/pipeline saving is left to future training
 entrypoints rather than choosing a model framework now.
 
-`run.save_metrics` writes strict human-readable JSON, rejects test selection and
+`save_metrics(run, metrics, ...)` writes strict human-readable JSON, rejects test selection and
 requires an explicit frozen final protocol. The guard is per run; team procedure
 must prevent repeated test tuning across runs. Prefer JSON configs and metrics,
 CSV predictions, and PNG/SVG plots. Outputs and data stay out of Git.

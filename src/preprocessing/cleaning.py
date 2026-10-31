@@ -1,27 +1,35 @@
-"""Train-only wrapper around a caller-chosen sklearn transformation."""
+"""Fit caller-selected preprocessing on training patients only."""
 from sklearn.base import clone
 
 
-class TrainOnlyTransformer:
-    def __init__(self, transformer, split):
-        self.transformer = clone(transformer)
-        self.split = split
-        self.fitted = False
+def fit_preprocessor(transformer, X, patient_ids, split, y=None):
+    """Clone and fit a sklearn transformation using exactly the training patients.
 
-    def fit(self, X, patient_ids, y=None):
-        if self.fitted:
-            raise RuntimeError("Create a new transformer rather than refitting a frozen pipeline")
-        if len(X) != len(patient_ids) or not len(X) or set(patient_ids) != set(self.split.train):
-            raise ValueError("Fit requires exactly the training patient universe")
-        self.transformer.fit(X, y)
-        self.fitted = True
-        self.split_id = self.split.split_id
-        return self
+    X may contain multiple hourly rows per patient. Validation and test patients
+    are forbidden during fitting because their statistics would leak into the
+    experiment. The returned dictionary contains the fitted transformation and
+    the split it belongs to. The original transformer is left untouched.
+    """
+    if len(X) != len(patient_ids) or not len(X):
+        raise ValueError("Supply matching nonempty rows and patient IDs")
+    if set(patient_ids) != set(split["train"]):
+        raise ValueError("Fit requires exactly the training patient universe")
+    fitted = clone(transformer)
+    fitted.fit(X, y)
+    return {"transformer": fitted, "split_id": split["split_id"]}
 
-    def transform(self, X, patient_ids):
-        if not self.fitted:
-            raise RuntimeError("Fit on training data first")
-        known = set(self.split.train + self.split.validation + self.split.test)
-        if len(X) != len(patient_ids) or not set(patient_ids) <= known:
-            raise ValueError("Unknown patients or inconsistent row count")
-        return self.transformer.transform(X)
+
+def transform_data(preprocessor, X, patient_ids, split):
+    """Apply frozen training transformations without learning from held-out data.
+
+    The supplied split must match the fit-time split. Unknown patients or
+    inconsistent row counts are rejected. This function never calls fit.
+    """
+    if preprocessor is None:
+        raise RuntimeError("Fit on training data first")
+    if preprocessor["split_id"] != split["split_id"]:
+        raise ValueError("Preprocessing belongs to a different split")
+    known = set(split["train"] + split["validation"] + split["test"])
+    if len(X) != len(patient_ids) or not set(patient_ids) <= known:
+        raise ValueError("Unknown patients or inconsistent row count")
+    return preprocessor["transformer"].transform(X)

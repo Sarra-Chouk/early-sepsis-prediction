@@ -12,10 +12,22 @@ import seaborn as sns
 
 @contextmanager
 def plot_style(mode="exploratory", grayscale=False):
+    """Temporarily apply readable Matplotlib settings for one plotting session.
+
+    Exploratory mode uses compact labels; presentation mode increases type size.
+    Colorblind-friendly colors are paired with markers and dashes so meaning is
+    not carried by color alone. Grayscale uses the same redundant encodings.
+    Usage: with plot_style("presentation"): create and export your figure.
+    Original settings are restored when the with block ends.
+    """
     if mode not in ("exploratory", "presentation"):
         raise ValueError("Unknown plotting mode")
     size = 10 if mode == "exploratory" else 12
-    colors = sns.color_palette("colorblind", 8) if not grayscale else [str(v) for v in np.linspace(0.15, 0.75, 8)]
+    colors = sns.color_palette("colorblind", 8)
+    if grayscale:
+        colors = []
+        for value in np.linspace(0.15, 0.75, 8):
+            colors.append(str(value))
     # Marker and dash redundancy makes lines interpretable without color.
     cycle = (mpl.cycler(color=colors) + mpl.cycler(marker=["o", "s", "^", "D", "v", "P", "X", "<"])
              + mpl.cycler(linestyle=["-", "--", "-.", ":", "-", "--", "-.", ":"]))
@@ -30,6 +42,13 @@ def plot_style(mode="exploratory", grayscale=False):
 
 
 def color_scale(kind="sequential", midpoint=None, grayscale=False):
+    """Choose a palette that matches the meaning of the variable being shown.
+
+    Sequential palettes show ordered magnitudes; categorical palettes separate
+    unordered groups. Diverging scales require a meaningful midpoint and must
+    be paired with a centered normalization by the caller. Viridis is the default
+    because its lightness changes consistently with value.
+    """
     if kind == "diverging":
         if midpoint is None or not np.isfinite(midpoint):
             raise ValueError("A meaningful finite midpoint is required")
@@ -42,9 +61,16 @@ def color_scale(kind="sequential", midpoint=None, grayscale=False):
 
 
 def labeled_plot(x, y, *, title, xlabel, ylabel, kind="line", annotation=None, ax=None):
-    """Explicit labels include units/denominators. Time-series x values sort stably."""
-    if not all(isinstance(s, str) and s.strip() for s in (title, xlabel, ylabel)):
-        raise ValueError("Question-driven title and axis labels are required")
+    """Create a labeled line or bar comparison and return the figure and axes.
+
+    Supply a question-driven title and labels that state units and denominators.
+    Lines sort x coordinates chronologically; use numeric hours or datetime
+    objects for time. Nonnegative bars start at zero to preserve length-based
+    comparisons. Pass an existing axes or override annotations as needed.
+    """
+    for label in (title, xlabel, ylabel):
+        if not isinstance(label, str) or not label.strip():
+            raise ValueError("Question-driven title and axis labels are required")
     if len(x) != len(y) or not len(x):
         raise ValueError("Supply matching nonempty coordinates")
     if kind not in ("line", "bar"):
@@ -67,13 +93,21 @@ def labeled_plot(x, y, *, title, xlabel, ylabel, kind="line", annotation=None, a
 
 
 def export_figure(fig, directory, description, close=True):
+    """Export a figure as a 300-DPI PNG and vector SVG, returning both paths.
+
+    A descriptive slug, UTC timestamp and random suffix avoid filename clashes.
+    Figures close by default, even if export fails, to prevent memory buildup
+    during repeated experiments. If close=False, the caller must close the figure.
+    """
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     slug = re.sub(r"[^a-z0-9]+", "-", description.lower()).strip("-")
     if not slug:
         raise ValueError("A descriptive filename is required")
     stem = f"{slug}-{datetime.now(timezone.utc):%Y%m%dT%H%M%S%fZ}-{uuid4().hex[:8]}"
-    paths = [directory / f"{stem}.{ext}" for ext in ("png", "svg")]
+    paths = []
+    for extension in ("png", "svg"):
+        paths.append(directory / f"{stem}.{extension}")
     try:
         for path in paths:
             fig.savefig(path, dpi=300, bbox_inches="tight")

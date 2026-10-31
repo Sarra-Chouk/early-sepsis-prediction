@@ -9,11 +9,18 @@ from src.data.split_data import split_patients
 
 @pytest.fixture
 def synthetic_patients():
-    return pd.DataFrame({"patient_id": [f"A:p{i:03}" for i in range(100)],
+    """Create a synthetic patient registry with two hospitals and balanced labels."""
+    patient_ids = []
+    labels = []
+    for index in range(100):
+        patient_ids.append(f"A:p{index:03}")
+        labels.append(index % 2)
+    return pd.DataFrame({"patient_id": patient_ids,
                          "hospital": ["A"] * 50 + ["B"] * 50,
-                         "ever_septic": [i % 2 for i in range(100)]})
+                         "ever_septic": labels})
 
 
 @pytest.fixture
 def synthetic_split(synthetic_patients):
+    """Partition only the synthetic registry using the default patient-level rules."""
     return split_patients(synthetic_patients)
