@@ -1,9 +1,10 @@
 # DSAI5101: early sepsis prediction
 
 Phase 0 provides reproducibility, leakage boundaries and evaluation interfaces.
-This task has **not** downloaded real PhysioNet 2019 data. No EDA, preprocessing
-choice, graph construction or model training has been performed. Existing notebooks and
-model/training entrypoints remain placeholders with explanatory module docstrings.
+The data quality notebook now diagnoses the locally supplied PhysioNet 2019
+patient files without modifying them. This work downloads no patient data and
+implements no fitted preprocessing, graph construction or model training.
+Other analysis notebooks and model/training entrypoints remain placeholders.
 
 ## Installation and verification
 
@@ -49,6 +50,33 @@ BLAS threading, Python/package versions or backends is not guaranteed.
 
 ## Structure
 
+### Data quality notebook
+
+`notebooks/02_data_quality.ipynb` contains a self-contained, read-only assessment
+of every locally discovered patient PSV file. It documents all columns, temporal
+recording patterns, labels, source differences and feature-specific future
+recommendations. A display-only heatmap sample uses the configured seed; the
+numeric summaries use the full cohort. Raw file hashes are verified before and
+after execution. No imputation, model training or source-data correction occurs.
+
+Install the optional pinned notebook environment and run from the repository
+root in PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-notebooks.lock.txt
+.\.venv\Scripts\python.exe -m ipykernel install --prefix .venv --name python3 --display-name "Python (project .venv)"
+$env:PYTHONHASHSEED = "42"
+.\.venv\Scripts\jupyter-execute.exe --inplace --timeout=2400 notebooks/02_data_quality.ipynb
+```
+
+Alternatively select the project's `.venv` kernel in your notebook editor and
+run all cells. All calculations and interpretation are in the notebook itself.
+Execution reads tens of thousands of source files, uses memory for the full
+numeric cohort, and can take several minutes depending on local disk speed.
+Aggregate CSVs, PNG/SVG figures and verification metadata are written under
+`artifacts/data_quality/`, which is excluded from Git. All original files stay
+unchanged. These cohort-wide diagnostic findings are not held-out model results.
+
 | Path | Purpose |
 |---|---|
 | `configs/default.json` | Central, validated Phase 0 defaults |
@@ -59,7 +87,7 @@ BLAS threading, Python/package versions or backends is not guaranteed.
 | `src/evaluation/` | Binary, operational and official utility metrics |
 | `scripts/init_experiment.py` | Metadata-only run initialization |
 | `scripts/{prepare_data,run_training,run_evaluation}.py` | Existing future entrypoint placeholders |
-| `notebooks/` | Seven existing future analysis placeholders |
+| `notebooks/` | Executable data quality report and remaining analysis placeholders |
 | `tests/` | Synthetic-only verification, temporary artifacts |
 | `docs/evaluation.md` | Versioned metric definitions and edge cases |
 | `data/` | Local raw/processed data and frozen splits; never committed |
