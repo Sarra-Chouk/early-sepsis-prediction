@@ -1,117 +1,149 @@
-"""Scoped, accessible exploratory and presentation plotting defaults."""
-from contextlib import contextmanager
-from datetime import datetime, timezone
 from pathlib import Path
-import re
-from uuid import uuid4
-import matplotlib as mpl
+
 import matplotlib.pyplot as plt
-import numpy as np
 import seaborn as sns
 
 
-@contextmanager
-def plot_style(mode="exploratory", grayscale=False):
-    """Temporarily apply readable Matplotlib settings for one plotting session.
+# ============================================================
+# Color Palette
+# ============================================================
 
-    Exploratory mode uses compact labels; presentation mode increases type size.
-    Colorblind-friendly colors are paired with markers and dashes so meaning is
-    not carried by color alone. Grayscale uses the same redundant encodings.
-    Usage: with plot_style("presentation"): create and export your figure.
-    Original settings are restored when the with block ends.
+# Muted blue shades used consistently across project figures.
+BLUE_PALETTE = [
+    "#24476B",  # Deep blue
+    "#426C91",  # Steel blue
+    "#668EAD",  # Muted blue
+    "#91B2CC",  # Soft blue
+    "#BED3E3",  # Light blue
+]
+
+
+# ============================================================
+# Plot Style
+# ============================================================
+
+def set_plot_style():
     """
-    if mode not in ("exploratory", "presentation"):
-        raise ValueError("Unknown plotting mode")
-    size = 10 if mode == "exploratory" else 12
-    colors = sns.color_palette("colorblind", 8)
-    if grayscale:
-        colors = []
-        for value in np.linspace(0.15, 0.75, 8):
-            colors.append(str(value))
-    # Marker and dash redundancy makes lines interpretable without color.
-    cycle = (mpl.cycler(color=colors) + mpl.cycler(marker=["o", "s", "^", "D", "v", "P", "X", "<"])
-             + mpl.cycler(linestyle=["-", "--", "-.", ":", "-", "--", "-.", ":"]))
-    with mpl.rc_context({"font.family": "DejaVu Sans", "font.size": size,
-                         "axes.titlesize": size + 2, "axes.labelsize": size,
-                         "figure.figsize": (7, 4.5), "figure.constrained_layout.use": True,
-                         "lines.linewidth": 1.8, "lines.markersize": 4,
-                         "axes.prop_cycle": cycle, "image.cmap": "gray" if grayscale else "viridis",
-                         "axes.spines.top": False, "axes.spines.right": False,
-                         "savefig.dpi": 300}):
-        yield
+    Apply a consistent visual style to all project figures.
 
-
-def color_scale(kind="sequential", midpoint=None, grayscale=False):
-    """Choose a palette that matches the meaning of the variable being shown.
-
-    Sequential palettes show ordered magnitudes; categorical palettes separate
-    unordered groups. Diverging scales require a meaningful midpoint and must
-    be paired with a centered normalization by the caller. Viridis is the default
-    because its lightness changes consistently with value.
+    Returns:
+        None
     """
-    if kind == "diverging":
-        if midpoint is None or not np.isfinite(midpoint):
-            raise ValueError("A meaningful finite midpoint is required")
-        return "BrBG" if not grayscale else "gray"
-    if kind == "categorical":
-        return sns.color_palette("colorblind") if not grayscale else sns.color_palette("gray", 8)
-    if kind != "sequential":
-        raise ValueError("Unknown scale kind")
-    return "gray" if grayscale else "viridis"
+
+    # Set the overall Seaborn theme and color palette.
+    sns.set_theme(
+        style="white",
+        palette=BLUE_PALETTE,
+        font="DejaVu Sans"
+    )
+
+    # Configure the default Matplotlib figure appearance.
+    plt.rcParams.update({
+        "figure.figsize": (9, 5),
+        "figure.dpi": 100,
+        "figure.facecolor": "white",
+        "axes.facecolor": "white",
+        "axes.titlesize": 15,
+        "axes.titleweight": "bold",
+        "axes.labelsize": 12,
+        "axes.labelweight": "medium",
+        "xtick.labelsize": 10,
+        "ytick.labelsize": 10,
+        "legend.fontsize": 10,
+        "legend.frameon": False,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "axes.edgecolor": "#C3CBD6",
+        "axes.labelcolor": "#34465A",
+        "text.color": "#17263B",
+        "xtick.color": "#607086",
+        "ytick.color": "#607086",
+        "grid.color": "#E8EDF3",
+        "grid.linewidth": 0.8,
+        "grid.alpha": 1.0,
+        "lines.linewidth": 2.5,
+        "savefig.facecolor": "white",
+    })
 
 
-def labeled_plot(x, y, *, title, xlabel, ylabel, kind="line", annotation=None, ax=None):
-    """Create a labeled line or bar comparison and return the figure and axes.
+# ============================================================
+# Plot Formatting
+# ============================================================
 
-    Supply a question-driven title and labels that state units and denominators.
-    Lines sort x coordinates chronologically; use numeric hours or datetime
-    objects for time. Nonnegative bars start at zero to preserve length-based
-    comparisons. Pass an existing axes or override annotations as needed.
+def format_plot(ax, title, xlabel, ylabel, legend=True, grid=True):
     """
-    for label in (title, xlabel, ylabel):
-        if not isinstance(label, str) or not label.strip():
-            raise ValueError("Question-driven title and axis labels are required")
-    if len(x) != len(y) or not len(x):
-        raise ValueError("Supply matching nonempty coordinates")
-    if kind not in ("line", "bar"):
-        raise ValueError("Supported comparisons are line and bar")
-    if ax is None:
-        _, ax = plt.subplots()
-    if kind == "line":
-        order = np.argsort(x, kind="stable")
-        ax.plot(np.asarray(x)[order], np.asarray(y)[order])
+    Apply consistent formatting to a Matplotlib or Seaborn plot.
+
+    Args:
+        ax (matplotlib.axes.Axes): The axes containing the plot.
+        title (str): Title displayed above the plot.
+        xlabel (str): Label for the x-axis.
+        ylabel (str): Label for the y-axis.
+        legend (bool): Whether to display the legend. Defaults to True.
+        grid (bool): Whether to display horizontal gridlines. Defaults to True.
+
+    Returns:
+        matplotlib.axes.Axes: The formatted axes.
+    """
+
+    # Set the plot title and align it to the left.
+    ax.set_title(title, loc="left", pad=14)
+
+    # Set the x-axis and y-axis labels.
+    ax.set_xlabel(xlabel, labelpad=10)
+    ax.set_ylabel(ylabel, labelpad=10)
+
+    # Display subtle horizontal gridlines if requested.
+    if grid:
+        ax.grid(axis="y", visible=True)
+        ax.set_axisbelow(True)
     else:
-        ax.bar(x, y, hatch="//", edgecolor="black", linewidth=0.6)
-        if min(y) >= 0:
-            ax.set_ylim(bottom=0)
-        else:
-            ax.axhline(0, color="black", linewidth=0.8)
-    ax.set(title=title, xlabel=xlabel, ylabel=ylabel)
-    if annotation:
-        ax.annotate(annotation, (0.02, 0.98), xycoords="axes fraction", va="top")
-    return ax.figure, ax
+        ax.grid(visible=False)
+
+    # Display the legend only if the plot contains labeled elements.
+    handles, labels = ax.get_legend_handles_labels()
+
+    if legend and handles:
+        ax.legend(handles, labels, frameon=False)
+    else:
+        existing_legend = ax.get_legend()
+
+        if existing_legend is not None:
+            existing_legend.remove()
+
+    # Remove the top and right axis borders.
+    sns.despine(ax=ax)
+
+    return ax
 
 
-def export_figure(fig, directory, description, close=True):
-    """Export a figure as a 300-DPI PNG and vector SVG, returning both paths.
+# ============================================================
+# Save Plot
+# ============================================================
 
-    A descriptive slug, UTC timestamp and random suffix avoid filename clashes.
-    Figures close by default, even if export fails, to prevent memory buildup
-    during repeated experiments. If close=False, the caller must close the figure.
+def save_plot(fig, file_path, dpi=300):
     """
-    directory = Path(directory)
-    directory.mkdir(parents=True, exist_ok=True)
-    slug = re.sub(r"[^a-z0-9]+", "-", description.lower()).strip("-")
-    if not slug:
-        raise ValueError("A descriptive filename is required")
-    stem = f"{slug}-{datetime.now(timezone.utc):%Y%m%dT%H%M%S%fZ}-{uuid4().hex[:8]}"
-    paths = []
-    for extension in ("png", "svg"):
-        paths.append(directory / f"{stem}.{extension}")
-    try:
-        for path in paths:
-            fig.savefig(path, dpi=300, bbox_inches="tight")
-    finally:
-        if close:
-            plt.close(fig)
-    return paths
+    Save a figure using consistent export settings.
+
+    Args:
+        fig (matplotlib.figure.Figure): The figure to save.
+        file_path (str or Path): Destination path for the figure.
+        dpi (int): Resolution of the saved figure. Defaults to 300.
+
+    Returns:
+        None
+    """
+
+    # Convert the provided path into a Path object.
+    file_path = Path(file_path)
+
+    # Create the destination directory if it does not exist.
+    file_path.parent.mkdir(parents=True, exist_ok=True)
+
+    # Save the figure with minimal unnecessary whitespace.
+    fig.savefig(
+        file_path,
+        dpi=dpi,
+        bbox_inches="tight",
+        facecolor="white"
+    )
