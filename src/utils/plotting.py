@@ -1,3 +1,4 @@
+
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -5,16 +6,22 @@ import seaborn as sns
 
 
 # ============================================================
-# Color Palette
+# Color Palettes
 # ============================================================
 
-# Muted blue shades used consistently across project figures.
+# Muted blue shades for general project visualizations.
 BLUE_PALETTE = [
     "#24476B",  # Deep blue
     "#426C91",  # Steel blue
     "#668EAD",  # Muted blue
     "#91B2CC",  # Soft blue
     "#BED3E3",  # Light blue
+]
+
+# Contrasting colors for comparing two distinct categories.
+CATEGORICAL_PALETTE = [
+    "#426C91",  # Blue
+    "#e8745d",  # Coral
 ]
 
 
@@ -30,7 +37,7 @@ def set_plot_style():
         None
     """
 
-    # Set the overall Seaborn theme and color palette.
+    # Set the overall Seaborn theme and default color palette.
     sns.set_theme(
         style="white",
         palette=BLUE_PALETTE,
