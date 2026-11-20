@@ -1,4 +1,4 @@
-"""Create time-safe, model-independent features for PhysioNet/CinC 2019.
+"""Create time-safe, vital-sign-only features for PhysioNet/CinC 2019.
 
 Run from the project root:
     python -m src.preprocessing.feature_engineering
@@ -12,7 +12,9 @@ Output: data/engineered/{split}/{Patient_ID}.csv.gz
 Each original processed row is preserved, including nonidentical same-hour rows.
 The same ICU-hour features are attached to all rows with that ICU hour. Only
 current/past observations are used; SepsisLabel is carried through unchanged.
-No GCN/GAT graph, scaling, target transformation, or resampling is performed.
+No GCN/GAT graph, median imputation, scaling, target transformation, or
+resampling is performed. Implausible raw vital values were set to NaN during
+preprocess.py before historical/relationship features are computed.
 """
 
 from pathlib import Path
@@ -21,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 from src.data.load_data import DATA_DIR
-from src.preprocessing.preprocess import LABS, VITALS
+from src.preprocessing.preprocess import LABS, VITALS  # LABS only for exclusion checks
 
 
 # -------------------------------------------------------------------
@@ -104,7 +106,7 @@ def resolve_processed_path(file_path):
 def hourly_measurements(patient, clinical_features):
     """Create per-hour observed and available values, conservatively.
 
-    Same-hour records are NOT removed. For an individual measurement:
+    Same-hour records are NOT removed. For a vital-sign measurement:
       * exactly one distinct actually observed value -> accept that value;
       * no observed value -> accept bounded ffill if it is unambiguous;
       * multiple conflicting observed values -> leave that hour as NaN.
@@ -114,7 +116,7 @@ def hourly_measurements(patient, clinical_features):
 
     Args:
         patient (pd.DataFrame): Processed rows of one patient.
-        clinical_features (list): Retained vital-sign and lab columns.
+        clinical_features (list): Retained vital-sign columns.
 
     Returns:
         tuple: Hourly raw-observed and available-value DataFrames,
@@ -186,7 +188,7 @@ def create_hourly_features(hourly_raw, hourly_available, vital_features):
     new_columns = {}
 
     # History-wide mean of actual observations, up to the current hour.
-    # This provides a causal clinical history representation for GNN users.
+    # This provides a causal vital-sign history representation for GNN users.
     cumulative_means = hourly_raw.expanding(min_periods=1).mean()
     for feature in hourly_raw.columns:
         new_columns[f"{feature}_history_mean"] = (
@@ -336,25 +338,33 @@ def engineer_patient(patient):
     # Preserve nonidentical same-hour rows without picking a 'last' one.
     patient = patient.sort_values("ICULOS", kind="stable").reset_index(drop=True)
 
-    clinical_features = []
+    # Reject stale inputs from the old lab-inclusive preprocessing run.
+    for lab in LABS:
+        if lab in patient.columns:
+            raise ValueError(
+                f"Found laboratory column {lab}. Rerun preprocess.py before "
+                "feature_engineering.py to remove laboratory measurements."
+            )
+        for column in patient.columns:
+            if column.startswith(f"{lab}_"):
+                raise ValueError(
+                    f"Found lab-derived column {column}. Rerun preprocess.py first."
+                )
+
     vital_features = []
     for feature in VITALS:
         if feature in patient.columns:
-            clinical_features.append(feature)
             vital_features.append(feature)
-    for feature in LABS:
-        if feature in patient.columns:
-            clinical_features.append(feature)
 
-    if not clinical_features:
-        raise ValueError("No retained clinical measurements found.")
+    if not vital_features:
+        raise ValueError("No retained vital-sign measurements found.")
 
-    for feature in clinical_features:
+    for feature in vital_features:
         if f"{feature}_ffill" not in patient.columns:
             raise ValueError(f"Missing {feature}_ffill; run preprocess.py first.")
 
     hourly_raw, hourly_available = hourly_measurements(
-        patient, clinical_features
+        patient, vital_features
     )
     hourly_features = create_hourly_features(
         hourly_raw, hourly_available, vital_features
@@ -495,7 +505,7 @@ def main():
 
     ENGINEERED_DIR.mkdir(parents=True, exist_ok=True)
 
-    print("Creating time-safe clinical features...")
+    print("Creating time-safe vital-sign features...")
     expected_columns = None
     train_features = None
     training_counts = {}
