@@ -1,11 +1,15 @@
 
-"""Shared, time-safe preprocessing for PhysioNet/CinC 2019 ICU data.
+"""Shared vital-sign-only preprocessing for PhysioNet/CinC 2019 ICU data.
 
 Run from project root:
     python -m src.preprocessing.preprocess
 
 Reads fixed split manifests created by split.py and saves patient-level CSV.gz
 files plus new processed-file manifests. Never changes raw data or split IDs.
+All laboratory columns are intentionally excluded from processed model inputs.
+Exact duplicates are identified across the complete RAW row before dropping labs.
+Literature-based vital-sign plausibility screening is applied before forward filling.
+No population median imputation or scaling is performed in this shared stage.
 """
 
 from pathlib import Path
@@ -21,7 +25,21 @@ from src.data.load_data import DATA_DIR, load_patient, load_split_manifest
 # --------------------------------------------------
 
 VITAL_EXPIRY_HOURS = 4
-LAB_EXPIRY_HOURS = 24
+
+# Firoozabadi & Babaeizadeh (2019), Table 1.
+# DOI: 10.22489/CinC.2019.023
+# Published plausibility screening bounds, not absolute physiological limits.
+# Values strictly outside the bounds are converted to NaN before forward filling.
+VITAL_PLAUSIBILITY_RANGES = {
+    "HR": (10, 300),
+    "O2Sat": (60, 100),
+    "Temp": (32, 42.2),
+    "SBP": (40, 280),
+    "MAP": (0, 300),
+    "DBP": (20, 130),
+    "Resp": (5, 60),
+    "EtCO2": (0, 150),
+}
 
 VITALS = [
     "HR", "O2Sat", "Temp", "SBP", "MAP", "DBP", "Resp", "EtCO2"
@@ -40,7 +58,9 @@ STATIC_FEATURES = [
     "Age", "Gender", "Unit1", "Unit2", "HospAdmTime"
 ]
 
-ALL_FEATURES = VITALS + LABS + STATIC_FEATURES
+ALL_FEATURES = VITALS + STATIC_FEATURES
+# LABS is defined solely to document/exclude these input columns.
+# None of them are retained or used for derived features.
 REQUIRED_COLUMNS = ["ICULOS", "SepsisLabel"]
 
 OUTPUT_DIR = Path(DATA_DIR) / "processed"
@@ -73,7 +93,7 @@ def source_path(file_path):
 # --------------------------------------------------
 
 def check_columns(patient, path):
-    """Verify that all expected PhysioNet columns exist."""
+    """Verify that all required vital, demographic, and label columns exist."""
     expected = ALL_FEATURES + REQUIRED_COLUMNS
 
     missing = []
@@ -89,12 +109,54 @@ def check_columns(patient, path):
 
 
 # --------------------------------------------------
-# 4. Identify completely missing columns.
+# 4. Flag and remove out-of-range vital-sign measurements.
+# --------------------------------------------------
+
+def filter_implausible_vitals(patient, patient_id=None):
+    """Replace out-of-range vital values with NaN and preserve an audit log.
+
+    Args:
+        patient (pd.DataFrame): Numeric patient data, before forward filling.
+        patient_id (str, optional): Patient identifier for the audit log.
+
+    Returns:
+        tuple: Filtered DataFrame and list of flagged-value records.
+    """
+    patient = patient.copy()
+    flags = []
+
+    for vital in VITALS:
+        if vital not in patient.columns:
+            continue
+
+        lower, upper = VITAL_PLAUSIBILITY_RANGES[vital]
+        values = pd.to_numeric(patient[vital], errors="coerce")
+        invalid = values.notna() & ((values < lower) | (values > upper))
+
+        # Record original values before replacement for reproducibility.
+        invalid_rows = patient.loc[invalid, ["ICULOS", vital]]
+        for _, item in invalid_rows.iterrows():
+            flags.append({
+                "Patient_ID": patient_id,
+                "ICULOS": item["ICULOS"],
+                "Vital": vital,
+                "Original_Value": item[vital],
+                "Lower_Limit": lower,
+                "Upper_Limit": upper,
+            })
+
+        patient.loc[invalid, vital] = np.nan
+
+    return patient, flags
+
+
+# --------------------------------------------------
+# 5. Identify completely missing columns.
 # --------------------------------------------------
 
 def select_training_features(train_manifest):
     """
-    Retain features observed at least once in Hospital A training.
+    Retain features observed after plausibility filtering in Hospital A training.
 
     Args:
         train_manifest (pd.DataFrame): Training patient manifest.
@@ -119,21 +181,14 @@ def select_training_features(train_manifest):
 
         total_rows += len(patient)
 
+        # Apply exactly the same plausibility rules before determining
+        # whether a feature is 100% missing in the training partition.
+        patient, _ = filter_implausible_vitals(patient)
+
         for feature in ALL_FEATURES:
-
-            values = pd.to_numeric(
-                patient[feature],
-                errors="coerce"
-            )
-
-            values = values.replace(
-                [np.inf, -np.inf],
-                np.nan
-            )
-
-            observed_counts[feature] += int(
-                values.notna().sum()
-            )
+            values = pd.to_numeric(patient[feature], errors="coerce")
+            values = values.replace([np.inf, -np.inf], np.nan)
+            observed_counts[feature] += int(values.notna().sum())
 
     if total_rows == 0:
         raise ValueError(
@@ -167,7 +222,7 @@ def select_training_features(train_manifest):
 
 
 # --------------------------------------------------
-# 5. Time-aware bounded forward filling.
+# 6. Time-aware bounded forward filling.
 # --------------------------------------------------
 
 def bounded_fill(patient, feature, expiry_hours):
@@ -258,7 +313,7 @@ def bounded_fill(patient, feature, expiry_hours):
 
 
 # --------------------------------------------------
-# 6. Preprocess an individual patient.
+# 7. Preprocess an individual patient.
 # --------------------------------------------------
 
 def preprocess_patient(file_path, retained_features):
@@ -270,7 +325,7 @@ def preprocess_patient(file_path, retained_features):
         retained_features (list): Training-selected columns.
 
     Returns:
-        tuple: Processed patient DataFrame and quality statistics.
+        tuple: Processed patient DataFrame, quality statistics, and flags.
     """
     patient = load_patient(file_path)
 
@@ -278,7 +333,8 @@ def preprocess_patient(file_path, retained_features):
 
     original_rows = len(patient)
 
-    # Remove ONLY completely identical rows.
+    # Remove ONLY completely identical RAW rows, before dropping labs.
+    # Two rows different only in a lab value must NOT be deduplicated.
     patient = patient.drop_duplicates(
         keep="first"
     ).copy()
@@ -287,7 +343,7 @@ def preprocess_patient(file_path, retained_features):
         original_rows - len(patient)
     )
 
-    # Remove training-defined 100%-missing columns.
+    # Exclude all lab columns, and training-defined 100%-missing features.
     kept = retained_features + REQUIRED_COLUMNS
 
     patient = patient[kept].copy()
@@ -318,6 +374,13 @@ def preprocess_patient(file_path, retained_features):
         )
 
         patient[feature] = converted
+
+    # Replace implausible vital measurements with NaN BEFORE calculating
+    # observed flags, measurement ages, or bounded forward-filled values.
+    patient, plausibility_flags = filter_implausible_vitals(
+        patient,
+        patient_id=file_path.stem
+    )
 
     # Validate mandatory columns.
     if patient["ICULOS"].isna().any():
@@ -357,10 +420,10 @@ def preprocess_patient(file_path, retained_features):
         ].nunique()
     )
 
-    # Retain only clinical measurements selected from training.
+    # Retain only vital signs selected from training; never process labs.
     clinical_features = []
 
-    for feature in VITALS + LABS:
+    for feature in VITALS:
         if feature in retained_features:
             clinical_features.append(feature)
 
@@ -369,15 +432,10 @@ def preprocess_patient(file_path, retained_features):
 
     for feature in clinical_features:
 
-        if feature in VITALS:
-            expiry = VITAL_EXPIRY_HOURS
-        else:
-            expiry = LAB_EXPIRY_HOURS
-
         observed, age_hours, filled = bounded_fill(
             patient,
             feature,
-            expiry
+            VITAL_EXPIRY_HOURS
         )
 
         derived_features[f"{feature}_observed"] = observed
@@ -397,20 +455,29 @@ def preprocess_patient(file_path, retained_features):
             axis=1
         )
 
+    # Safety check: no laboratory values or lab-derived features remain.
+    for lab in LABS:
+        if lab in patient.columns:
+            raise AssertionError(f"Laboratory column was retained: {lab}")
+        for column in patient.columns:
+            if column.startswith(f"{lab}_"):
+                raise AssertionError(f"Lab-derived column was retained: {column}")
+
     stats = {
         "Rows_Original": original_rows,
         "Rows_Processed": len(patient),
         "Exact_Duplicates_Removed": exact_duplicates_removed,
         "Invalid_Numeric_Values_Set_To_NaN": invalid_numeric_values,
+        "Out_Of_Range_Vital_Values_Set_To_NaN": len(plausibility_flags),
         "Same_Hour_Rows_Retained": same_hour_rows,
         "Same_Hour_Groups": same_hour_groups
     }
 
-    return patient, stats
+    return patient, stats, plausibility_flags
 
 
 # --------------------------------------------------
-# 7. Process one entire partition.
+# 8. Process one entire partition.
 # --------------------------------------------------
 
 def process_split(split_name, manifest, retained_features):
@@ -434,6 +501,7 @@ def process_split(split_name, manifest, retained_features):
 
     records = []
     quality = []
+    all_flags = []
 
     for count, (_, record) in enumerate(
         manifest.iterrows(),
@@ -442,10 +510,14 @@ def process_split(split_name, manifest, retained_features):
 
         patient_id = str(record["Patient_ID"])
 
-        patient, stats = preprocess_patient(
+        patient, stats, flags = preprocess_patient(
             source_path(record["File_Path"]),
             retained_features
         )
+
+        for flag in flags:
+            flag["Split"] = split_name
+            all_flags.append(flag)
 
         # Preserve patient-level files for temporal modelling.
         output_path = (
@@ -490,11 +562,11 @@ def process_split(split_name, manifest, retained_features):
         index=False
     )
 
-    return quality
+    return quality, all_flags
 
 
 # --------------------------------------------------
-# 8. Run the complete preprocessing pipeline.
+# 9. Run the complete preprocessing pipeline.
 # --------------------------------------------------
 
 def main():
@@ -535,35 +607,68 @@ def main():
     )
 
     print(
-        "Dropped 100%-missing training features:",
+        "Laboratory features excluded by design:",
+        len(LABS)
+    )
+
+    print(
+        "Dropped 100%-missing vital/demographic features:",
         dropped
     )
 
     print(
-        "Retained original features:",
+        "Retained vital/demographic features:",
         len(retained)
     )
 
-    # Apply the same retained columns to all partitions.
+    # Apply the same retained columns and plausibility bounds to all splits.
     quality_records = []
+    flagged_records = []
 
     for split_name in SPLIT_NAMES:
 
         print(f"Processing {split_name}...")
 
-        split_quality = process_split(
+        split_quality, split_flags = process_split(
             split_name,
             manifests[split_name],
             retained
         )
 
         quality_records.extend(split_quality)
+        flagged_records.extend(split_flags)
 
     # Save the preprocessing quality report.
     pd.DataFrame(quality_records).to_csv(
         OUTPUT_DIR / "preprocessing_quality_report.csv",
         index=False
     )
+
+    # Save rejected measurements separately, never as model features.
+    flag_columns = [
+        "Split", "Patient_ID", "ICULOS", "Vital",
+        "Original_Value", "Lower_Limit", "Upper_Limit"
+    ]
+    pd.DataFrame(flagged_records, columns=flag_columns).to_csv(
+        OUTPUT_DIR / "vital_plausibility_flags.csv", index=False
+    )
+
+    ranges = []
+    for vital in VITALS:
+        lower, upper = VITAL_PLAUSIBILITY_RANGES[vital]
+        ranges.append({
+            "Vital": vital,
+            "Lower_Limit": lower,
+            "Upper_Limit": upper,
+            "Reference": "Firoozabadi & Babaeizadeh (2019), Table 1",
+            "DOI": "10.22489/CinC.2019.023"
+        })
+    pd.DataFrame(ranges).to_csv(
+        OUTPUT_DIR / "vital_plausibility_limits.csv", index=False
+    )
+
+    print(f"Flagged out-of-range vital measurements: {len(flagged_records):,}")
+    print("Remaining NaNs preserved for training-only model-input imputation.")
 
     print(
         "Done. Outputs saved under:",
