@@ -1,0 +1,13 @@
+Method,Split,Septic patients,Caught,Missed,True alerts,False alerts,% hours unknown (septic),% hours unknown (non-septic)
+Best setup (no filter),Validation,268,247,21,646,12697,,
++ I-dont-know top 1%,Validation,268,246,22,638,12469,1.4,0.9
++ I-dont-know top 5%,Validation,268,242,26,608,11797,5.7,4.9
++ I-dont-know top 10%,Validation,268,232,36,561,11056,11.9,9.7
+Best setup (no filter),Internal,269,248,21,681,12795,,
++ I-dont-know top 1%,Internal,269,245,24,667,12427,3.9,1.2
++ I-dont-know top 5%,Internal,269,241,28,628,11718,9.6,5.4
++ I-dont-know top 10%,Internal,269,233,36,593,10852,16.9,10.6
+Best setup (no filter),External,1142,970,172,2494,71570,,
++ I-dont-know top 1%,External,1142,941,201,2326,68139,6.7,3.5
++ I-dont-know top 5%,External,1142,882,260,2085,61719,18.1,12.2
++ I-dont-know top 10%,External,1142,823,319,1834,56339,29.5,20.0

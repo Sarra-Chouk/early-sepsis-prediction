@@ -1,0 +1,10 @@
+Option,Split,Non-septic patients with any false alarm %,Median warning before onset (h)
+"Start (0.31, no silence)",Validation,86.4,12.0
+Option 1 (0.31 + 3h),Validation,86.4,10.0
+Option 2 (0.18 + 3h),Validation,100.0,10.0
+"Start (0.31, no silence)",Internal,86.4,12.0
+Option 1 (0.31 + 3h),Internal,86.4,10.0
+Option 2 (0.18 + 3h),Internal,100.0,10.0
+"Start (0.31, no silence)",External,78.0,12.0
+Option 1 (0.31 + 3h),External,78.0,9.0
+Option 2 (0.18 + 3h),External,100.0,10.0

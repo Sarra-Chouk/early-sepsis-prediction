@@ -1,0 +1,7 @@
+Model,Split,Septic patients,Caught,Missed,True alerts,False alerts,Non-septic patients with any false alarm %,Median warning before onset (h)
+V4 weighted (45x),Validation,268,249,19,696,13496,86.4,10.0
+V4 weighted (45x),Internal,269,253,16,713,13780,86.4,10.0
+V4 weighted (45x),External,1142,942,200,2411,72057,78.0,9.0
+V4 no weight (1x),Validation,268,248,20,693,13198,78.7,10.0
+V4 no weight (1x),Internal,269,252,17,707,13449,78.8,10.0
+V4 no weight (1x),External,1142,962,180,2480,75975,72.7,9.0

@@ -1,0 +1,16 @@
+Delta (rise needed),Split,Septic patients,Caught,Missed,True alerts,False alerts,Non-septic patients with any false alarm %,Median warning before onset (h)
+0.0,Validation,268,247,21,667,12719,86.4,10.0
+0.0,Internal,269,253,16,685,13023,86.4,10.0
+0.0,External,1142,940,202,2334,69266,78.0,9.0
+0.05,Validation,268,211,57,466,8602,64.9,9.0
+0.05,Internal,269,217,52,481,8818,65.5,9.0
+0.05,External,1142,782,360,1639,45755,57.6,9.0
+0.1,Validation,268,170,98,353,6236,56.6,9.0
+0.1,Internal,269,172,97,344,6315,56.7,8.0
+0.1,External,1142,622,520,1162,31449,48.9,7.0
+0.15,Validation,268,134,134,267,4362,47.8,8.0
+0.15,Internal,269,138,131,256,4460,48.6,7.0
+0.15,External,1142,477,665,852,20686,39.1,6.0
+0.2,Validation,268,111,157,204,2998,38.4,8.0
+0.2,Internal,269,108,161,192,2994,38.4,7.5
+0.2,External,1142,352,790,635,13340,29.0,7.0

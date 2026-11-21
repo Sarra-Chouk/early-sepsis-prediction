@@ -1,0 +1,7 @@
+Split,Silence (h),Septic patients,Caught (TP patients),Missed,True alerts,False alerts
+External,0,1142,946,196,8953,236746
+External,3,1142,942,200,2411,72057
+Internal,0,269,256,13,2695,46820
+Internal,3,269,253,16,713,13780
+Validation,0,268,250,18,2623,45738
+Validation,3,268,249,19,696,13496

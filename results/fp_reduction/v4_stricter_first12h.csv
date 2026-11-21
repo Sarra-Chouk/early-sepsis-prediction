@@ -1,0 +1,7 @@
+Method,Split,Septic patients,Caught,Missed,True alerts,False alerts,Non-septic patients with any false alarm %,Median warning before onset (h)
+Best setup (ICU thresholds),Validation,268,247,21,646,12697,82.4,10.0
++ stricter first 12h (+0.0),Validation,268,247,21,646,12697,82.4,10.0
+Best setup (ICU thresholds),Internal,269,248,21,681,12795,81.6,10.0
++ stricter first 12h (+0.0),Internal,269,248,21,681,12795,81.6,10.0
+Best setup (ICU thresholds),External,1142,970,172,2494,71570,75.8,10.0
++ stricter first 12h (+0.0),External,1142,970,172,2494,71570,75.8,10.0

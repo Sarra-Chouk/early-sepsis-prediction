@@ -1,0 +1,27 @@
+Split,Grouped by,Group,Patients,Septic,Caught %,False alarms per patient-day,Non-septic falsely alarmed %
+Validation,ICU type,Medical,830.0,94.0,94.7,3.15,97.6
+Validation,ICU type,Surgical,836.0,27.0,63.0,0.95,58.8
+Validation,ICU type,Unknown,1384.0,147.0,97.3,3.44,97.7
+Validation,Age,50-64,888.0,65.0,93.8,2.53,83.5
+Validation,Age,65-79,1032.0,102.0,92.2,2.83,85.1
+Validation,Age,80+,472.0,39.0,87.2,2.91,92.1
+Validation,Age,<50,658.0,62.0,96.8,2.7,88.3
+Validation,Sex,Female,1243.0,100.0,92.0,2.67,86.8
+Validation,Sex,Male,1807.0,168.0,93.5,2.78,86.1
+Validation,Time in ICU,ICU hours 1-12,,,,3.81,
+Validation,Time in ICU,ICU hours 13-24,,,,2.07,
+Validation,Time in ICU,ICU hours 25-48,,,,1.89,
+Validation,Time in ICU,ICU hours 49+,,,,4.69,
+External,ICU type,Medical,6923.0,390.0,95.1,3.39,99.0
+External,ICU type,Surgical,6982.0,428.0,65.4,1.06,40.4
+External,ICU type,Unknown,6095.0,324.0,89.8,2.45,96.9
+External,Age,50-64,6278.0,351.0,81.8,2.19,76.6
+External,Age,65-79,6582.0,386.0,84.7,2.36,78.0
+External,Age,80+,2322.0,129.0,86.8,2.59,84.8
+External,Age,<50,4818.0,276.0,78.3,2.09,76.7
+External,Sex,Female,9268.0,495.0,80.6,2.13,77.2
+External,Sex,Male,10732.0,647.0,83.9,2.38,78.7
+External,Time in ICU,ICU hours 1-12,,,,2.92,
+External,Time in ICU,ICU hours 13-24,,,,1.57,
+External,Time in ICU,ICU hours 25-48,,,,1.5,
+External,Time in ICU,ICU hours 49+,,,,4.99,
