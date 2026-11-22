@@ -1,19 +1,6 @@
-Method,Split,Septic patients,Caught,Missed,True alerts,False alerts
-No silencing,Validation,268,250,18,2623,45738
-3h silence,Validation,268,249,19,696,13496
-3h silence + escalation >0.45,Validation,268,249,19,2203,29050
-3h silence + escalation >0.55,Validation,268,249,19,1931,22603
-3h silence + escalation >0.65,Validation,268,249,19,1732,19206
-3h silence + escalation >0.75,Validation,268,249,19,1563,17515
-No silencing,Internal,269,256,13,2695,46820
-3h silence,Internal,269,253,16,713,13780
-3h silence + escalation >0.45,Internal,269,255,14,2263,29832
-3h silence + escalation >0.55,Internal,269,254,15,1959,23264
-3h silence + escalation >0.65,Internal,269,253,16,1759,19739
-3h silence + escalation >0.75,Internal,269,253,16,1600,17866
-No silencing,External,1142,946,196,8953,236746
-3h silence,External,1142,942,200,2411,72057
-3h silence + escalation >0.45,External,1142,942,200,7376,143337
-3h silence + escalation >0.55,External,1142,941,201,6630,115364
-3h silence + escalation >0.65,External,1142,942,200,6140,104146
-3h silence + escalation >0.75,External,1142,942,200,5778,98070
+Method,Septic patients,Caught,Missed,True alerts,False alerts
+3h silence,268,249,19,696,13496
+3h silence + escalation >0.45,268,249,19,2203,29050
+3h silence + escalation >0.55,268,249,19,1931,22603
+3h silence + escalation >0.65,268,249,19,1732,19206
+3h silence + escalation >0.75,268,249,19,1563,17515
