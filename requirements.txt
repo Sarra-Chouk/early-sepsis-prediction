@@ -8,5 +8,6 @@ numpy==1.26.4
 pandas==2.2.3
 scikit-learn==1.7.2
 seaborn==0.13.2
+shap==0.46.0
 torch==2.5.1
 xgboost==3.2.0

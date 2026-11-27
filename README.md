@@ -30,7 +30,9 @@ python -m src.experiments.vital_graphs --run-id "$RUN_ID"
 python -m src.experiments.hourly_dynamics --run-id "$RUN_ID"
 python -m src.experiments.false_alarm_reduction --run-id "$RUN_ID"
 python -m src.experiments.results_analysis --run-id "$RUN_ID"
+python -m src.experiments.explainability --run-id "$RUN_ID"
 ```
+Explainability needs the B2 random forest saved by `false_alarm_reduction --historical`; with `--replay` it uses the random forest saved by notebook 07.
 
 Each run saves tables, figures, and models under `results/python_runs/`, `figures/python_runs/`, and `models/python_runs/`. To browse the original experiments, launch `python -m notebook` and open [`notebooks/`](notebooks/).
 
@@ -38,5 +40,6 @@ Each run saves tables, figures, and models under `results/python_runs/`, `figure
 
 - In the V4 topology comparison, k=2 led validation (0.117 AUPRC) and Hospital A test (0.118). On Hospital B, the random graph scored 0.077 and k=2 scored 0.076. [Topology comparison](figures/results/validation_locked/selected_topology_vs_controls.png)
 - Three-hour silencing reduced V4’s false notifications per patient-day by about 70% on both test sets, with lower hourly sensitivity. [Alarm trade-offs](figures/results/validation_locked/locked_alarm_tradeoffs.png)
+- SHAP on the random forest shows that breathing rate, temperature, heart rate and ICU type drive the risk. Hours in the ICU is the strongest input for both models: shuffling it removes more than half of V4's validation AUPRC. [SHAP summary](figures/explainability/shap_rf_summary.png)
 
 To regenerate the archived results figures directly, run `python -m src.experiments.results_analysis --replay --run-id archive-figures`.
