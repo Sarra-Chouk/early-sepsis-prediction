@@ -1,0 +1,71 @@
+{
+  "selected_topology": "k2",
+  "test_topologies": [
+    "k2",
+    "random",
+    "self_loop"
+  ],
+  "selection_rule": {
+    "checkpoint": "First epoch with maximum Hospital A validation AUPRC",
+    "topology": "Highest mean Hospital A validation AUPRC over all three seeds",
+    "exact_tie": "Prespecified order in graph_inventory.csv",
+    "threshold": "Per seed, lowest validation FPR at >=80% hourly sensitivity",
+    "test_topologies": "Selected topology and the k2, random and self_loop controls"
+  },
+  "locked_runs": [
+    {
+      "Topology": "k2",
+      "Seed": 42,
+      "Threshold": 0.30205869674682617,
+      "Best Epoch": 4
+    },
+    {
+      "Topology": "k2",
+      "Seed": 43,
+      "Threshold": 0.29343050718307495,
+      "Best Epoch": 5
+    },
+    {
+      "Topology": "k2",
+      "Seed": 44,
+      "Threshold": 0.4113072454929352,
+      "Best Epoch": 2
+    },
+    {
+      "Topology": "random",
+      "Seed": 42,
+      "Threshold": 0.3197926878929138,
+      "Best Epoch": 4
+    },
+    {
+      "Topology": "random",
+      "Seed": 43,
+      "Threshold": 0.28272804617881775,
+      "Best Epoch": 6
+    },
+    {
+      "Topology": "random",
+      "Seed": 44,
+      "Threshold": 0.2767890393733978,
+      "Best Epoch": 5
+    },
+    {
+      "Topology": "self_loop",
+      "Seed": 42,
+      "Threshold": 0.3173222541809082,
+      "Best Epoch": 4
+    },
+    {
+      "Topology": "self_loop",
+      "Seed": 43,
+      "Threshold": 0.29460254311561584,
+      "Best Epoch": 6
+    },
+    {
+      "Topology": "self_loop",
+      "Seed": 44,
+      "Threshold": 0.40487778186798096,
+      "Best Epoch": 2
+    }
+  ]
+}

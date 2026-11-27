@@ -1,21 +1,19 @@
-# Local data: keep only the dataset documentation.
-/data/*
-!/data/README.md
+# Local data and experiment runs
+/data/
+/figures/python_runs/
+/models/python_runs/
+/results/python_runs/
+/results/fp_reduction/*_predictions.csv.gz
+/results/fp_reduction/rf_b2_oversampling.joblib
 
-# Python cache and compiled files.
+# Python and notebook caches
+/.venv/
 __pycache__/
-*.py[cod]
+*.pyc
+.ipynb_checkpoints/
+.ruff_cache/
 
-# Local virtual environments and environment variables.
-.venv/
-venv/
-env/
+# Local configuration and macOS metadata
 .env
 .env.*
-!.env.example
-
-# Jupyter notebook checkpoints.
-.ipynb_checkpoints/
-
-# macOS metadata.
 .DS_Store

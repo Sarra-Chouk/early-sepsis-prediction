@@ -1,0 +1,2 @@
+Model,Topology,Graph,Balancing,Features,Dataset,Seed,Threshold,Best Epoch,AUROC,AUPRC,Sensitivity,Specificity,Precision,F1,False Positives,False Negatives,PhysioNet Utility
+V4,full,Fully connected,Weighted Loss,V4 original (34 features),Validation,43,0.28734463453292847,6,0.8015854725343103,0.11387602680063956,0.8002341006632853,0.6126483577146011,0.04367639856044635,0.08283187270304107,44908,512,0.3012019995166579

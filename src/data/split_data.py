@@ -46,14 +46,15 @@ OUTPUT_FILES = {
 # --------------------------------------------------
 
 def split_hospital_a(hospital_a):
-    """
-    Split Hospital A into training, validation, and test sets.
+    """Stratify Hospital A into training, validation, and internal test splits.
 
     Args:
-        hospital_a (pd.DataFrame): Hospital A patient manifest.
+        hospital_a (pd.DataFrame): Patient manifest containing "Patient_ID" and binary
+            "Has_Sepsis" columns.
 
     Returns:
-        tuple: Training, validation, and internal test DataFrames.
+        tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]: Tuple of training, validation,
+            and internal test DataFrames, each with a reset index.
     """
     # Sort patients to ensure reproducible input ordering.
     hospital_a = hospital_a.sort_values(
@@ -93,16 +94,18 @@ def split_hospital_a(hospital_a):
 # --------------------------------------------------
 
 def validate_splits(partitions, hospital_a, hospital_b):
-    """
-    Validate patient separation, coverage, and source records.
+    """Verify that patient assignments match the source cohorts.
 
     Args:
-        partitions (dict): DataFrames for all four partitions.
-        hospital_a (pd.DataFrame): Full Hospital A manifest.
-        hospital_b (pd.DataFrame): Full Hospital B manifest.
+        partitions (dict[str, pd.DataFrame]): Mapping from split names to patient
+            manifest DataFrames.
+        hospital_a (pd.DataFrame): Complete source manifest for Hospital A, including
+            sepsis status.
+        hospital_b (pd.DataFrame): Complete source manifest for Hospital B.
 
-    Returns:
-        None.
+    Raises:
+        ValueError: If a partition is empty, IDs overlap, or coverage, hospital codes,
+            or source records differ from the manifests.
     """
     train_data = partitions["train"]
     val_data = partitions["validation"]
@@ -203,14 +206,15 @@ def validate_splits(partitions, hospital_a, hospital_b):
 # --------------------------------------------------
 
 def summarize_splits(partitions):
-    """
-    Calculate patient counts and available sepsis prevalence.
+    """Summarize patient counts and available sepsis prevalence.
 
     Args:
-        partitions (dict): Dictionary containing the partitions.
+        partitions (dict[str, pd.DataFrame]): Mapping from split names to patient
+            manifest DataFrames.
 
     Returns:
-        pd.DataFrame: Split summary.
+        pd.DataFrame: DataFrame with one row per split. External sepsis prevalence is
+            NaN.
     """
     records = []
 
@@ -248,14 +252,11 @@ def summarize_splits(partitions):
 # --------------------------------------------------
 
 def save_splits(partitions):
-    """
-    Save all patient-level split manifests.
+    """Write patient-level split manifests to their configured CSV paths.
 
     Args:
-        partitions (dict): Dictionary containing the partitions.
-
-    Returns:
-        None.
+        partitions (dict[str, pd.DataFrame]): Mapping from split names to patient
+            manifest DataFrames.
     """
     SPLITS_DIR.mkdir(
         parents=True,
@@ -279,11 +280,11 @@ def save_splits(partitions):
 # --------------------------------------------------
 
 def load_existing_splits():
-    """
-    Load previously saved split manifests.
+    """Load all previously saved patient assignments.
 
     Returns:
-        dict: Existing split DataFrames.
+        dict[str, pd.DataFrame]: Mapping from split names to manifest DataFrames with
+            patient IDs read as strings.
     """
     partitions = {}
 
@@ -301,12 +302,17 @@ def load_existing_splits():
 # 7. Main splitting pipeline.
 # --------------------------------------------------
 
-def main():
-    """
-    Create or reuse, validate, and summarize data partitions.
+def main(check=False):
+    """Create or reuse patient partitions and print their summary.
 
-    Returns:
-        None.
+    Args:
+        check (bool): Whether to require saved splits and validate them without writing
+            outputs.
+
+    Raises:
+        FileExistsError: If only some of the expected split manifests exist.
+        FileNotFoundError: If check mode is requested and all split manifests are
+            absent.
     """
     print("Loading patient manifests...")
 
@@ -350,6 +356,8 @@ def main():
 
     else:
 
+        if check:
+            raise FileNotFoundError("Existing patient split files are required for --check.")
         print("\nCreating new patient-level partitions...")
 
         train_data, val_data, test_data = split_hospital_a(
@@ -384,10 +392,8 @@ def main():
     # Generate the summary table.
     summary = summarize_splits(partitions)
 
-    summary.to_csv(
-        SPLITS_DIR / "split_summary.csv",
-        index=False
-    )
+    if not check:
+        summary.to_csv(SPLITS_DIR / "split_summary.csv", index=False)
 
     print("\nFinal split summary:")
     print(summary.round(2).to_string(index=False))

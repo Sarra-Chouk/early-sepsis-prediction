@@ -1,0 +1,241 @@
+{
+  "source": "results/hourly_dynamics/hourly_predictions.csv.gz",
+  "graph_probability_seed": 42,
+  "original_threshold": "Highest threshold reaching >= 80% hourly sensitivity on Hospital A validation",
+  "icu_threshold_grid": [
+    0.02,
+    0.03,
+    0.04,
+    0.05,
+    0.06,
+    0.07,
+    0.08,
+    0.09,
+    0.1,
+    0.11,
+    0.12,
+    0.13,
+    0.14,
+    0.15,
+    0.16,
+    0.17,
+    0.18,
+    0.19,
+    0.2,
+    0.21,
+    0.22,
+    0.23,
+    0.24,
+    0.25,
+    0.26,
+    0.27,
+    0.28,
+    0.29,
+    0.3,
+    0.31,
+    0.32,
+    0.33,
+    0.34,
+    0.35,
+    0.36,
+    0.37,
+    0.38,
+    0.39,
+    0.4,
+    0.41,
+    0.42,
+    0.43,
+    0.44,
+    0.45,
+    0.46,
+    0.47,
+    0.48,
+    0.49,
+    0.5,
+    0.51,
+    0.52,
+    0.53,
+    0.54,
+    0.55,
+    0.56,
+    0.57,
+    0.58,
+    0.59,
+    0.6,
+    0.61,
+    0.62,
+    0.63,
+    0.64,
+    0.65,
+    0.66,
+    0.67,
+    0.68,
+    0.69,
+    0.7,
+    0.71,
+    0.72,
+    0.73,
+    0.74,
+    0.75,
+    0.76,
+    0.77,
+    0.78,
+    0.79,
+    0.8,
+    0.81,
+    0.82,
+    0.83,
+    0.84,
+    0.85,
+    0.86,
+    0.87,
+    0.88,
+    0.89,
+    0.9
+  ],
+  "icu_targets": [
+    85,
+    90,
+    95
+  ],
+  "selection": "Maximize validation utility subject to detections >= original. Tie: fewer false notifications, then policy order.",
+  "policy_order": [
+    "Original",
+    "3h silencing",
+    "ICU thresholds + 3h"
+  ],
+  "series": {
+    "Risk_RF_Without": {
+      "selected_policy": "Original",
+      "minimum_validation_detections": 244,
+      "icu_target": 90,
+      "thresholds": {
+        "Original": {
+          "Medical": 0.12017,
+          "Surgical": 0.12017,
+          "Unknown": 0.12017
+        },
+        "3h silencing": {
+          "Medical": 0.12017,
+          "Surgical": 0.12017,
+          "Unknown": 0.12017
+        },
+        "ICU thresholds + 3h": {
+          "Medical": 0.13,
+          "Surgical": 0.07,
+          "Unknown": 0.13
+        }
+      }
+    },
+    "Risk_RF_With": {
+      "selected_policy": "Original",
+      "minimum_validation_detections": 247,
+      "icu_target": 90,
+      "thresholds": {
+        "Original": {
+          "Medical": 0.12362,
+          "Surgical": 0.12362,
+          "Unknown": 0.12362
+        },
+        "3h silencing": {
+          "Medical": 0.12362,
+          "Surgical": 0.12362,
+          "Unknown": 0.12362
+        },
+        "ICU thresholds + 3h": {
+          "Medical": 0.13,
+          "Surgical": 0.07,
+          "Unknown": 0.14
+        }
+      }
+    },
+    "Risk_XGB_Without": {
+      "selected_policy": "Original",
+      "minimum_validation_detections": 249,
+      "icu_target": 95,
+      "thresholds": {
+        "Original": {
+          "Medical": 0.08981,
+          "Surgical": 0.08981,
+          "Unknown": 0.08981
+        },
+        "3h silencing": {
+          "Medical": 0.08981,
+          "Surgical": 0.08981,
+          "Unknown": 0.08981
+        },
+        "ICU thresholds + 3h": {
+          "Medical": 0.08,
+          "Surgical": 0.05,
+          "Unknown": 0.1
+        }
+      }
+    },
+    "Risk_XGB_With": {
+      "selected_policy": "Original",
+      "minimum_validation_detections": 253,
+      "icu_target": 95,
+      "thresholds": {
+        "Original": {
+          "Medical": 0.08799,
+          "Surgical": 0.08799,
+          "Unknown": 0.08799
+        },
+        "3h silencing": {
+          "Medical": 0.08799,
+          "Surgical": 0.08799,
+          "Unknown": 0.08799
+        },
+        "ICU thresholds + 3h": {
+          "Medical": 0.09,
+          "Surgical": 0.05,
+          "Unknown": 0.1
+        }
+      }
+    },
+    "Risk_V4_Without": {
+      "selected_policy": "Original",
+      "minimum_validation_detections": 251,
+      "icu_target": 95,
+      "thresholds": {
+        "Original": {
+          "Medical": 0.31765,
+          "Surgical": 0.31765,
+          "Unknown": 0.31765
+        },
+        "3h silencing": {
+          "Medical": 0.31765,
+          "Surgical": 0.31765,
+          "Unknown": 0.31765
+        },
+        "ICU thresholds + 3h": {
+          "Medical": 0.28,
+          "Surgical": 0.17,
+          "Unknown": 0.33
+        }
+      }
+    },
+    "Risk_V4_With": {
+      "selected_policy": "Original",
+      "minimum_validation_detections": 253,
+      "icu_target": 95,
+      "thresholds": {
+        "Original": {
+          "Medical": 0.35224,
+          "Surgical": 0.35224,
+          "Unknown": 0.35224
+        },
+        "3h silencing": {
+          "Medical": 0.35224,
+          "Surgical": 0.35224,
+          "Unknown": 0.35224
+        },
+        "ICU thresholds + 3h": {
+          "Medical": 0.36,
+          "Surgical": 0.2,
+          "Unknown": 0.38
+        }
+      }
+    }
+  }
+}

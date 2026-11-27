@@ -52,3 +52,6 @@ HOSPITAL_A_DIR = RAW_DATA_DIR / "hospital_A"
 
 # Directory containing patient records from Hospital B.
 HOSPITAL_B_DIR = RAW_DATA_DIR / "hospital_B"
+
+PROCESSED_DIR = DATA_DIR / "processed"
+GRAPH_TRAINING_SEEDS = (42, 43, 44)

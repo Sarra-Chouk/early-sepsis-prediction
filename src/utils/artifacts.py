@@ -5,17 +5,13 @@ import pandas as pd
 
 
 def save_ml_model(model, file_path):
-    """
-    Save a trained machine learning model.
+    """Save a fitted machine learning model with joblib.
 
     Args:
-        model (object): The trained machine learning model to save.
-        file_path (str or Path): Destination path for the model file.
-
-    Returns:
-        None
+        model (object): Fitted estimator or pipeline to serialize.
+        file_path (str | Path): Model destination. Parent directories are created as
+            needed.
     """
-
     # Convert the provided path into a Path object.
     file_path = Path(file_path)
 
@@ -27,16 +23,14 @@ def save_ml_model(model, file_path):
 
 
 def load_ml_model(file_path):
-    """
-    Load a previously saved machine learning model.
+    """Load a previously saved joblib model.
 
     Args:
-        file_path (str or Path): Path to the saved model file.
+        file_path (str | Path): Path to the saved estimator or pipeline.
 
     Returns:
-        object: The loaded machine learning model.
+        object: Deserialized machine learning model.
     """
-
     # Convert the provided path into a Path object.
     file_path = Path(file_path)
 
@@ -47,17 +41,13 @@ def load_ml_model(file_path):
 
 
 def save_torch_model(model, file_path):
-    """
-    Save the learned parameters of a PyTorch model.
+    """Save a PyTorch model's parameter and buffer state.
 
     Args:
-        model (torch.nn.Module): The trained PyTorch model.
-        file_path (str or Path): Destination path for the model parameters.
-
-    Returns:
-        None
+        model (torch.nn.Module): PyTorch model whose state dictionary is saved.
+        file_path (str | Path): Checkpoint destination. Parent directories are created
+            as needed.
     """
-
     import torch
 
     # Convert the provided path into a Path object.
@@ -71,17 +61,19 @@ def save_torch_model(model, file_path):
 
 
 def load_torch_model(model, file_path):
-    """
-    Load saved parameters into an existing PyTorch model.
+    """Load saved weights into an initialized model and enable evaluation mode.
 
     Args:
-        model (torch.nn.Module): An initialized model with the same architecture.
-        file_path (str or Path): Path to the saved model parameters.
+        model (torch.nn.Module): PyTorch model with the architecture expected by the
+            checkpoint.
+        file_path (str | Path): Path to the saved PyTorch state dictionary.
 
     Returns:
-        torch.nn.Module: The model with its saved parameters loaded.
-    """
+        torch.nn.Module: The supplied model with its saved weights loaded in place.
 
+    Raises:
+        RuntimeError: If the checkpoint keys or tensor shapes do not match the model.
+    """
     import torch
 
     # Convert the provided path into a Path object.
@@ -104,17 +96,13 @@ def load_torch_model(model, file_path):
 
 
 def save_results(results, file_path):
-    """
-    Save experiment results to a CSV file.
+    """Write an experiment result table to CSV.
 
     Args:
-        results (pandas.DataFrame): DataFrame containing experiment results.
-        file_path (str or Path): Destination path for the CSV file.
-
-    Returns:
-        None
+        results (pd.DataFrame): DataFrame to save without its index.
+        file_path (str | Path): CSV destination. Parent directories are created as
+            needed.
     """
-
     # Convert the provided path into a Path object.
     file_path = Path(file_path)
 

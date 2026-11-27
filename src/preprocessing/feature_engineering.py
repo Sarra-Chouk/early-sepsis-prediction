@@ -51,13 +51,18 @@ MIN_CORRELATION_PAIRS = 3
 # -------------------------------------------------------------------
 
 def read_processed_manifest(split):
-    """Read a manifest written by preprocess.py.
+    """Load the processed patient manifest for a dataset split.
 
     Args:
-        split (str): train, validation, internal_test, or external_test.
+        split (str): One of "train", "validation", "internal_test", or "external_test".
 
     Returns:
-        pd.DataFrame: Patient metadata and processed file paths.
+        pd.DataFrame: DataFrame containing patient metadata and processed file paths.
+
+    Raises:
+        ValueError: If the split is unknown or the manifest has invalid IDs or lacks
+            required metadata.
+        FileNotFoundError: If the processed manifest is missing.
     """
     if split not in SPLITS:
         raise ValueError(f"Unknown split: {split}")
@@ -81,13 +86,18 @@ def read_processed_manifest(split):
 
 
 def resolve_processed_path(file_path):
-    """Resolve a path without allowing access outside the processed folder.
+    """Resolve a patient export path within the processed data directory.
 
     Args:
-        file_path (str): Data-directory-relative patient file path.
+        file_path (str | Path): Processed patient path from the manifest, relative to
+            the data root.
 
     Returns:
-        pathlib.Path: Verified absolute path to the processed file.
+        Path: Verified absolute path to the processed file.
+
+    Raises:
+        FileNotFoundError: If the path does not identify a file inside the processed
+            directory.
     """
     base = Path(DATA_DIR).resolve()
     allowed = PROCESSED_DIR.resolve()
@@ -104,23 +114,20 @@ def resolve_processed_path(file_path):
 # -------------------------------------------------------------------
 
 def hourly_measurements(patient, clinical_features):
-    """Create per-hour observed and available values, conservatively.
+    """Derive one observed and available measurement per distinct ICU hour.
 
-    Same-hour records are NOT removed. For a vital-sign measurement:
-      * exactly one distinct actually observed value -> accept that value;
-      * no observed value -> accept bounded ffill if it is unambiguous;
-      * multiple conflicting observed values -> leave that hour as NaN.
-
-    This prevents arbitrary record ordering from creating artificial trends.
-    It does NOT pretend to know intra-hour sequencing.
+    A unique observed value takes precedence. With no observation, use an unambiguous
+    bounded forward fill. Conflicting observations are represented by NaN, and the
+    original rows are preserved.
 
     Args:
-        patient (pd.DataFrame): Processed rows of one patient.
-        clinical_features (list): Retained vital-sign columns.
+        patient (pd.DataFrame): Processed rows for one patient.
+        clinical_features (list[str]): Names of retained vital signs with matching
+            "_ffill" columns.
 
     Returns:
-        tuple: Hourly raw-observed and available-value DataFrames,
-            each indexed by distinct ICU hours.
+        tuple[pd.DataFrame, pd.DataFrame]: Tuple of raw observed and available value
+            DataFrames indexed by distinct ICU hours.
     """
     grouped = patient.groupby("ICULOS", sort=True)
     raw_first = grouped[clinical_features].first()
@@ -162,20 +169,25 @@ def hourly_measurements(patient, clinical_features):
 # -------------------------------------------------------------------
 
 def create_hourly_features(hourly_raw, hourly_available, vital_features):
-    """Compute histories using only unique ICU hours <= prediction hour.
+    """Compute causal history and relationship features at each unique ICU hour.
 
-    Windows are (t - window_hours, t], so the 6-hour window at ICU hour
-    10 includes measured hours 5..10 when readings are hourly.
-    Means/min/max/std use the bounded-ffill available values; observation
-    counts, changes, correlations, and expanding means use *raw* readings.
+    Each window includes the current hour and excludes its left boundary. Rolling means,
+    minima, maxima, and standard deviations use available values. Counts, changes,
+    correlations, and expanding means use raw observations.
 
     Args:
-        hourly_raw (pd.DataFrame): Distinct-hour truly observed values.
-        hourly_available (pd.DataFrame): Distinct-hour available values.
-        vital_features (list): Vital-sign columns retained by preprocessing.
+        hourly_raw (pd.DataFrame): DataFrame of truly observed measurements indexed by
+            distinct ICU hours.
+        hourly_available (pd.DataFrame): Aligned DataFrame of observed or bounded
+            forward-filled values.
+        vital_features (list[str]): Retained vital-sign columns to summarize.
 
     Returns:
-        pd.DataFrame: New history and relationship features by ICU hour.
+        pd.DataFrame: DataFrame of history and relationship features indexed by ICU
+            hour.
+
+    Raises:
+        ValueError: If the ICU hours are nonfinite or not strictly increasing.
     """
     times = hourly_raw.index.to_numpy(dtype=float)
     if not np.isfinite(times).all():
@@ -311,13 +323,19 @@ def create_hourly_features(hourly_raw, hourly_available, vital_features):
 # -------------------------------------------------------------------
 
 def engineer_patient(patient):
-    """Add chronological features without changing any patient rows.
+    """Add chronological features while preserving patient rows and labels.
 
     Args:
-        patient (pd.DataFrame): Output of preprocess.py for one patient.
+        patient (pd.DataFrame): Processed hourly table for one patient.
 
     Returns:
-        tuple: Engineered patient DataFrame and list of new feature names.
+        tuple[pd.DataFrame, list[str]]: Tuple of the augmented patient table and the
+            ordered list of new columns.
+
+    Raises:
+        ValueError: If the patient table is empty or has missing or invalid required
+            data.
+        AssertionError: If the transformation changes the row count or sepsis labels.
     """
     if patient.empty:
         raise ValueError("Cannot engineer features for an empty patient.")
@@ -405,13 +423,13 @@ def engineer_patient(patient):
 # -------------------------------------------------------------------
 
 def feature_group(name):
-    """Give engineered feature names concise catalogue categories.
+    """Classify an engineered column for the feature catalog.
 
     Args:
-        name (str): Engineered feature name.
+        name (str): Name of the engineered feature.
 
     Returns:
-        str: Feature category for project documentation.
+        str: Human-readable feature group.
     """
     if name.endswith("_history_mean"):
         return "Patient history"
@@ -427,15 +445,22 @@ def feature_group(name):
 
 
 def process_split(split, manifest, reference_columns=None):
-    """Process one split and write a manifest with engineered paths.
+    """Engineer one dataset split and write patient files and an export manifest.
 
     Args:
-        split (str): Partition name.
-        manifest (pd.DataFrame): Processed input patient manifest.
-        reference_columns (list, optional): Expected schema from train.
+        split (str): Dataset split name.
+        manifest (pd.DataFrame): Patient manifest containing processed input paths.
+        reference_columns (list[str] | None): Expected output column order, or None to
+            infer it from the first patient.
 
     Returns:
-        tuple: Engineered column names and training availability counters.
+        tuple[list[str], list[str], dict[str, int], int]: Tuple of the output schema,
+            list of new features, training nonmissing counts, and number of training
+            rows counted.
+
+    Raises:
+        ValueError: If feature names or output columns differ between patients or from
+            the reference schema.
     """
     out_dir = ENGINEERED_DIR / split
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -498,7 +523,7 @@ def process_split(split, manifest, reference_columns=None):
 
 
 def main():
-    """Engineer all four fixed partitions and save their outputs."""
+    """Export engineered features and training availability for the fixed splits."""
     manifests = {}
     for split in SPLITS:
         manifests[split] = read_processed_manifest(split)
@@ -557,4 +582,14 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from argparse import ArgumentParser
+
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Verify existing outputs without writing.")
+    args = parser.parse_args()
+    if args.check:
+        from src.data.validate_data import check_partitions
+
+        check_partitions("engineered", check_rows=True)
+    else:
+        main()

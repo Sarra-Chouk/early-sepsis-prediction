@@ -25,14 +25,17 @@ SPLITS_DIR = DATA_DIR / "splits"
 # --------------------------------------------------
 
 def list_patient_files(hospital):
-    """
-    Return patient files for the selected hospital.
+    """List raw patient files for a hospital.
 
     Args:
-        hospital (str): 'A' or 'B'.
+        hospital (str): Hospital code, either "A" or "B".
 
     Returns:
-        list: Sorted patient file paths.
+        list[Path]: List of patient PSV paths in filename order.
+
+    Raises:
+        ValueError: If the hospital code is unknown.
+        FileNotFoundError: If the hospital directory contains no patient files.
     """
     if hospital == "A":
         hospital_dir = HOSPITAL_A_DIR
@@ -60,16 +63,16 @@ def list_patient_files(hospital):
 # --------------------------------------------------
 
 def load_patient(file_path, columns=None, nrows=None):
-    """
-    Load hourly observations for one patient.
+    """Read hourly observations from a raw patient file.
 
     Args:
-        file_path (str or Path): Path to the patient's PSV file.
-        columns (list, optional): Columns to load.
-        nrows (int, optional): Number of rows to load.
+        file_path (str | Path): Path to the patient's pipe-delimited file.
+        columns (list[str] | None): Columns to load, or None to read all columns.
+        nrows (int | None): Maximum number of rows to load, or None to read the full
+            stay.
 
     Returns:
-        pd.DataFrame: Patient's hourly observations.
+        pd.DataFrame: DataFrame of hourly observations in file order.
     """
     patient = pd.read_csv(
         file_path,
@@ -86,16 +89,21 @@ def load_patient(file_path, columns=None, nrows=None):
 # --------------------------------------------------
 
 def get_patient_manifest(hospital, include_labels=True):
-    """
-    Create a manifest containing patient information.
+    """Build a patient-level manifest for one hospital.
 
     Args:
-        hospital (str): 'A' or 'B'.
-        include_labels (bool): Whether to extract sepsis status.
+        hospital (str): Hospital code, either "A" or "B".
+        include_labels (bool): Whether to compute sepsis status from each patient's
+            hourly labels.
 
     Returns:
-        pd.DataFrame: Patient IDs, hospitals, file paths,
-            and optionally sepsis status.
+        pd.DataFrame: DataFrame with patient IDs, hospital codes, paths relative to the
+            data directory, and optional sepsis status.
+
+    Raises:
+        ValueError: If the hospital code is unknown or a requested label series is empty
+            or nonbinary.
+        FileNotFoundError: If the hospital has no raw patient files.
     """
     patient_files = list_patient_files(hospital)
 
@@ -139,15 +147,18 @@ def get_patient_manifest(hospital, include_labels=True):
 # --------------------------------------------------
 
 def load_split_manifest(split_name):
-    """
-    Load an existing patient-level split manifest.
+    """Load a saved patient-level split manifest.
 
     Args:
-        split_name (str): train, validation, internal_test,
-            or external_test.
+        split_name (str): One of "train", "validation", "internal_test", or
+            "external_test".
 
     Returns:
-        pd.DataFrame: Patient assignments and file paths.
+        pd.DataFrame: DataFrame of patient assignments with patient IDs read as strings.
+
+    Raises:
+        ValueError: If the split name is unknown.
+        FileNotFoundError: If the manifest has not been created.
     """
     split_files = {
         "train": "hospital_a_train.csv",
@@ -172,3 +183,35 @@ def load_split_manifest(split_name):
         file_path,
         dtype={"Patient_ID": str}
     )
+
+def processed_files(directory):
+    """List processed patient files in the order used for modelling.
+
+    Args:
+        directory (str | Path): Directory containing one split's compressed patient CSV
+            files.
+
+    Returns:
+        list[Path]: Patient file paths sorted by filename.
+
+    Raises:
+        FileNotFoundError: If the directory contains no matching files.
+    """
+    files = sorted(Path(directory).glob("*.csv.gz"))
+    if not files:
+        raise FileNotFoundError(f"No processed patient files in {directory}. Run preprocessing first.")
+    return files
+
+
+def read_processed_patient(path, columns=None):
+    """Read one processed stay in ICU-hour order.
+
+    Args:
+        path (str | Path): Path to the patient's processed CSV file.
+        columns (list[str] | None): Columns to read. The selection must include "ICULOS"
+            when provided.
+
+    Returns:
+        pd.DataFrame: DataFrame sorted by "ICULOS", with values read as float32.
+    """
+    return pd.read_csv(path, dtype="float32", usecols=columns).sort_values("ICULOS")

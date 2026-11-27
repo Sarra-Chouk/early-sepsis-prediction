@@ -1,0 +1,8 @@
+Topology,Graph,Undirected Edges,Self-Loops,Graph Seed
+k1,k=1,5,7,
+k2,k=2,8,7,
+k3,k=3,13,7,
+k4,k=4,17,7,
+full,Fully connected,21,7,
+random,Random,8,7,2026
+self_loop,Self-loops,0,7,

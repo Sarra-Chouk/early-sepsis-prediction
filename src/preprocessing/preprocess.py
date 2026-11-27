@@ -75,7 +75,18 @@ SPLIT_NAMES = [
 # --------------------------------------------------
 
 def source_path(file_path):
-    """Resolve a patient file path relative to DATA_DIR."""
+    """Resolve a raw patient path within the data directory.
+
+    Args:
+        file_path (str | Path): Patient file path from the source manifest.
+
+    Returns:
+        Path: Verified absolute patient file path.
+
+    Raises:
+        ValueError: If the resolved path is outside the data directory.
+        FileNotFoundError: If the path does not identify an existing file.
+    """
     base = Path(DATA_DIR).resolve()
     path = (base / str(file_path)).resolve()
 
@@ -93,7 +104,15 @@ def source_path(file_path):
 # --------------------------------------------------
 
 def check_columns(patient, path):
-    """Verify that all required vital, demographic, and label columns exist."""
+    """Verify that a raw patient table includes the required source columns.
+
+    Args:
+        patient (pd.DataFrame): Raw patient table to validate.
+        path (str | Path): Patient file path used in any error message.
+
+    Raises:
+        ValueError: If one or more required fields are missing.
+    """
     expected = ALL_FEATURES + REQUIRED_COLUMNS
 
     missing = []
@@ -113,14 +132,16 @@ def check_columns(patient, path):
 # --------------------------------------------------
 
 def filter_implausible_vitals(patient, patient_id=None):
-    """Replace out-of-range vital values with NaN and preserve an audit log.
+    """Replace out-of-range vital measurements with NaN and record the flags.
 
     Args:
-        patient (pd.DataFrame): Numeric patient data, before forward filling.
-        patient_id (str, optional): Patient identifier for the audit log.
+        patient (pd.DataFrame): Hourly patient table before forward filling.
+        patient_id (str | None): Optional patient identifier for the flagged
+            measurements.
 
     Returns:
-        tuple: Filtered DataFrame and list of flagged-value records.
+        tuple[pd.DataFrame, list[dict]]: Tuple of a filtered copy and audit records with
+            original measurements and their bounds.
     """
     patient = patient.copy()
     flags = []
@@ -155,15 +176,18 @@ def filter_implausible_vitals(patient, patient_id=None):
 # --------------------------------------------------
 
 def select_training_features(train_manifest):
-    """
-    Retain features observed after plausibility filtering in Hospital A training.
+    """Retain candidate features observed in Hospital A training after filtering.
 
     Args:
-        train_manifest (pd.DataFrame): Training patient manifest.
+        train_manifest (pd.DataFrame): Patient manifest for the training partition.
 
     Returns:
-        tuple: Retained features, dropped features, and
-            feature availability summary.
+        tuple[list[str], list[str], pd.DataFrame]: Tuple of retained feature names,
+            dropped feature names, and a DataFrame of training feature availability.
+
+    Raises:
+        ValueError: If the partition contains no patient-hours or a source table lacks
+            required columns.
     """
     observed_counts = {}
 
@@ -226,19 +250,21 @@ def select_training_features(train_manifest):
 # --------------------------------------------------
 
 def bounded_fill(patient, feature, expiry_hours):
-    """
-    Forward-fill using only previous observations within expiry.
+    """Forward-fill recent observations while respecting the measurement expiry.
 
-    Handles nonidentical rows with the same ICU hour without
-    arbitrarily choosing between conflicting measurements.
+    When records share an ICU hour, use only unambiguous measurements from earlier hours
+    to fill missing rows. Conflicting measurements block carry-forward until a new
+    unambiguous observation.
 
     Args:
-        patient (pd.DataFrame): One patient's hourly records.
-        feature (str): Clinical measurement.
-        expiry_hours (int): Maximum allowed age of carried value.
+        patient (pd.DataFrame): Chronological hourly table for one patient.
+        feature (str): Name of the clinical measurement.
+        expiry_hours (int): Maximum age in hours at which a value can be carried
+            forward.
 
     Returns:
-        tuple: Observed indicator, measurement age, filled values.
+        tuple[pd.Series, pd.Series, pd.Series]: Tuple of observed flags, measurement
+            ages, and bounded forward-filled values, aligned to the input rows.
     """
     times = patient["ICULOS"]
     values = patient[feature]
@@ -317,15 +343,24 @@ def bounded_fill(patient, feature, expiry_hours):
 # --------------------------------------------------
 
 def preprocess_patient(file_path, retained_features):
-    """
-    Preprocess a patient's records without future information.
+    """Clean one raw stay and derive causal vital-sign availability features.
+
+    Remove exact raw duplicates, enforce plausibility limits, and preserve distinct rows
+    recorded in the same hour.
 
     Args:
-        file_path (Path): Original patient file.
-        retained_features (list): Training-selected columns.
+        file_path (Path): Path to the raw patient file.
+        retained_features (list[str]): Training-selected source columns to keep with the
+            required fields.
 
     Returns:
-        tuple: Processed patient DataFrame, quality statistics, and flags.
+        tuple[pd.DataFrame, dict, list[dict]]: Tuple of the processed patient table,
+            quality statistics, and flagged measurements.
+
+    Raises:
+        ValueError: If required fields are missing or ICU hours or sepsis labels are
+            invalid.
+        AssertionError: If any laboratory field or laboratory-derived column remains.
     """
     patient = load_patient(file_path)
 
@@ -481,16 +516,17 @@ def preprocess_patient(file_path, retained_features):
 # --------------------------------------------------
 
 def process_split(split_name, manifest, retained_features):
-    """
-    Save processed patient files and their manifest.
+    """Save one split's processed patient files and manifest.
 
     Args:
-        split_name (str): Name of the data partition.
-        manifest (pd.DataFrame): Original split manifest.
-        retained_features (list): Training-selected columns.
+        split_name (str): Dataset split name.
+        manifest (pd.DataFrame): Raw patient manifest for this split.
+        retained_features (list[str]): Ordered source features selected on training
+            data.
 
     Returns:
-        list: Per-patient quality statistics.
+        tuple[list[dict], list[dict]]: Tuple of per-patient quality records and flagged
+            vital measurements for the split.
     """
     split_dir = OUTPUT_DIR / split_name
 
@@ -570,10 +606,7 @@ def process_split(split_name, manifest, retained_features):
 # --------------------------------------------------
 
 def main():
-    """
-    Preprocess all fixed partitions using training-only
-    feature selection.
-    """
+    """Preprocess the fixed splits and write training feature and quality reports."""
     # Load the existing patient assignments.
     manifests = {}
 
@@ -682,4 +715,14 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from argparse import ArgumentParser
+
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Verify existing outputs without writing.")
+    args = parser.parse_args()
+    if args.check:
+        from src.data.validate_data import check_partitions
+
+        check_partitions("processed", check_rows=True)
+    else:
+        main()

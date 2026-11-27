@@ -30,13 +30,7 @@ CATEGORICAL_PALETTE = [
 # ============================================================
 
 def set_plot_style():
-    """
-    Apply a consistent visual style to all project figures.
-
-    Returns:
-        None
-    """
-
+    """Apply the project theme to Matplotlib and Seaborn defaults."""
     # Set the overall Seaborn theme and default color palette.
     sns.set_theme(
         style="white",
@@ -52,6 +46,7 @@ def set_plot_style():
         "axes.facecolor": "white",
         "axes.titlesize": 15,
         "axes.titleweight": "bold",
+        "axes.titlelocation": "center",
         "axes.labelsize": 12,
         "axes.labelweight": "medium",
         "xtick.labelsize": 10,
@@ -78,23 +73,21 @@ def set_plot_style():
 # ============================================================
 
 def format_plot(ax, title, xlabel, ylabel, legend=True, grid=True):
-    """
-    Apply consistent formatting to a Matplotlib or Seaborn plot.
+    """Apply project formatting and center the title above the axes.
 
     Args:
-        ax (matplotlib.axes.Axes): The axes containing the plot.
-        title (str): Title displayed above the plot.
-        xlabel (str): Label for the x-axis.
-        ylabel (str): Label for the y-axis.
-        legend (bool): Whether to display the legend. Defaults to True.
-        grid (bool): Whether to display horizontal gridlines. Defaults to True.
+        ax (matplotlib.axes.Axes): Matplotlib axes to format in place.
+        title (str): Text displayed above the axes.
+        xlabel (str): Text for the horizontal axis label.
+        ylabel (str): Text for the vertical axis label.
+        legend (bool): Whether to show a legend when the plot has labelled elements.
+        grid (bool): Whether to display horizontal gridlines.
 
     Returns:
-        matplotlib.axes.Axes: The formatted axes.
+        matplotlib.axes.Axes: The same axes after formatting.
     """
-
     # Set the plot title and align it to the left.
-    ax.set_title(title, loc="left", pad=14)
+    ax.set_title(title, loc="center", pad=14)
 
     # Set the x-axis and y-axis labels.
     ax.set_xlabel(xlabel, labelpad=10)
@@ -129,18 +122,14 @@ def format_plot(ax, title, xlabel, ylabel, legend=True, grid=True):
 # ============================================================
 
 def save_plot(fig, file_path, dpi=300):
-    """
-    Save a figure using consistent export settings.
+    """Export a figure with the project's standard image settings.
 
     Args:
-        fig (matplotlib.figure.Figure): The figure to save.
-        file_path (str or Path): Destination path for the figure.
-        dpi (int): Resolution of the saved figure. Defaults to 300.
-
-    Returns:
-        None
+        fig (matplotlib.figure.Figure): Matplotlib figure to save.
+        file_path (str | Path): Destination path. Parent directories are created as
+            needed.
+        dpi (int): Export resolution in dots per inch.
     """
-
     # Convert the provided path into a Path object.
     file_path = Path(file_path)
 

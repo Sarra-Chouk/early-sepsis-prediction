@@ -4,16 +4,14 @@ import numpy as np
 
 
 def set_seed(seed=42):
-    """
-    Set the random seed for reproducible results.
+    """Seed Python, NumPy, and PyTorch where available.
+
+    When PyTorch is installed, favor deterministic cuDNN operations and disable cuDNN
+    benchmarking.
 
     Args:
-        seed (int): The random seed to use across libraries. Defaults to 42.
-
-    Returns:
-        None
+        seed (int): Integer seed to apply to the supported random generators.
     """
-
     # Set the seed for Python's built-in random module.
     random.seed(seed)
 
