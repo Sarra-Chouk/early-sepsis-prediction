@@ -1,0 +1,5 @@
+Method,Septic patients,Caught,Missed,True alerts,False alerts,% hours unknown (septic),% hours unknown (non-septic)
+ICU thresholds + 3h (no filter),268,256,12,714,15835,,
++ unknown filter top 1%,268,255,13,703,15606,1.4,0.9
++ unknown filter top 5%,268,252,16,680,14870,5.7,4.9
++ unknown filter top 10%,268,242,26,620,14092,11.9,9.7

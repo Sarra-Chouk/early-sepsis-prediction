@@ -1,0 +1,55 @@
+Model,Hourly features,Split,Stage,Septic patients,Caught,Missed,True alerts,False alerts,Non-septic patients with any false alarm %,Median warning before onset (h)
+RF,Without,Validation,Start (alarm every hour),268,244,24,2573,43373,68.4,12.0
+RF,Without,Validation,+ 3h silencing,268,244,24,681,12723,68.4,9.5
+RF,Without,Validation,+ ICU thresholds (95%) + 3h,268,258,10,724,17869,86.6,10.0
+RF,Without,Internal,Start (alarm every hour),269,253,16,2653,44095,69.7,12.0
+RF,Without,Internal,+ 3h silencing,269,251,18,710,12923,69.7,10.0
+RF,Without,Internal,+ ICU thresholds (95%) + 3h,269,260,9,744,17695,86.0,10.0
+RF,Without,External,Start (alarm every hour),1142,976,166,9014,254558,70.6,12.0
+RF,Without,External,+ 3h silencing,1142,971,171,2522,77385,70.6,9.0
+RF,Without,External,+ ICU thresholds (95%) + 3h,1142,1075,67,2947,122974,89.7,10.0
+RF,With,Validation,Start (alarm every hour),268,247,21,2586,44742,69.8,12.0
+RF,With,Validation,+ 3h silencing,268,246,22,700,13160,69.8,10.0
+RF,With,Validation,+ ICU thresholds (95%) + 3h,268,262,6,746,19380,88.6,10.0
+RF,With,Internal,Start (alarm every hour),269,256,13,2643,45400,69.6,12.0
+RF,With,Internal,+ 3h silencing,269,254,15,710,13348,69.6,10.0
+RF,With,Internal,+ ICU thresholds (95%) + 3h,269,261,8,755,19368,87.7,10.0
+RF,With,External,Start (alarm every hour),1142,985,157,9230,266156,71.3,12.0
+RF,With,External,+ 3h silencing,1142,981,161,2575,81047,71.3,9.0
+RF,With,External,+ ICU thresholds (95%) + 3h,1142,1086,56,3005,132780,90.6,10.0
+XGB,Without,Validation,Start (alarm every hour),268,249,19,2592,44369,78.9,12.0
+XGB,Without,Validation,+ 3h silencing,268,249,19,696,13373,78.9,10.0
+XGB,Without,Validation,+ ICU thresholds (95%) + 3h,268,259,9,711,15321,87.2,10.0
+XGB,Without,Internal,Start (alarm every hour),269,255,14,2643,45315,79.9,12.0
+XGB,Without,Internal,+ 3h silencing,269,254,15,708,13653,79.9,10.0
+XGB,Without,Internal,+ ICU thresholds (95%) + 3h,269,257,12,723,15446,87.7,10.0
+XGB,Without,External,Start (alarm every hour),1142,865,277,7631,223661,71.9,12.0
+XGB,Without,External,+ 3h silencing,1142,860,282,2165,70054,71.9,9.0
+XGB,Without,External,+ ICU thresholds (95%) + 3h,1142,919,223,2378,90705,81.7,10.0
+XGB,With,Validation,Start (alarm every hour),268,253,15,2586,44989,81.6,12.0
+XGB,With,Validation,+ 3h silencing,268,253,15,702,13711,81.6,10.0
+XGB,With,Validation,+ ICU thresholds (95%) + 3h,268,259,9,704,14876,86.2,10.0
+XGB,With,Internal,Start (alarm every hour),269,256,13,2650,45797,82.0,12.0
+XGB,With,Internal,+ 3h silencing,269,255,14,702,13981,82.0,10.0
+XGB,With,Internal,+ ICU thresholds (95%) + 3h,269,255,14,704,14967,86.6,10.0
+XGB,With,External,Start (alarm every hour),1142,873,269,7774,224231,71.9,12.0
+XGB,With,External,+ 3h silencing,1142,868,274,2186,71334,71.9,9.0
+XGB,With,External,+ ICU thresholds (95%) + 3h,1142,909,233,2374,86369,78.5,10.0
+V4,Without,Validation,Start (alarm every hour),268,251,17,2590,44373,82.9,12.0
+V4,Without,Validation,+ 3h silencing,268,249,19,692,13082,82.9,10.0
+V4,Without,Validation,+ ICU thresholds (95%) + 3h,268,257,11,715,16242,95.3,10.0
+V4,Without,Internal,Start (alarm every hour),269,254,15,2681,45524,84.2,12.0
+V4,Without,Internal,+ 3h silencing,269,252,17,709,13394,84.2,10.0
+V4,Without,Internal,+ ICU thresholds (95%) + 3h,269,257,12,727,16370,95.5,10.0
+V4,Without,External,Start (alarm every hour),1142,938,204,8851,227375,74.7,12.0
+V4,Without,External,+ 3h silencing,1142,936,206,2403,69164,74.7,9.0
+V4,Without,External,+ ICU thresholds (95%) + 3h,1142,1046,96,2726,96061,93.6,9.0
+V4,With,Validation,Start (alarm every hour),268,253,15,2607,43395,79.0,12.0
+V4,With,Validation,+ 3h silencing,268,252,16,696,13019,79.0,10.0
+V4,With,Validation,+ ICU thresholds (95%) + 3h,268,257,11,708,14749,85.6,10.0
+V4,With,Internal,Start (alarm every hour),269,253,16,2633,44314,79.7,12.0
+V4,With,Internal,+ 3h silencing,269,252,17,699,13281,79.7,10.0
+V4,With,Internal,+ ICU thresholds (95%) + 3h,269,255,14,719,14986,85.6,10.0
+V4,With,External,Start (alarm every hour),1142,954,188,8965,237120,74.1,12.0
+V4,With,External,+ 3h silencing,1142,951,191,2475,74029,74.1,9.0
+V4,With,External,+ ICU thresholds (95%) + 3h,1142,1032,110,2719,89467,83.2,10.0

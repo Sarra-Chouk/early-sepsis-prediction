@@ -1,0 +1,3 @@
+Method,Septic patients,Caught,Missed,True alerts,False alerts,Non-septic patients with any false alarm %,Median warning before onset (h)
+ICU thresholds + 3h,268,256,12,714,15835,95.8,10.0
+ICU + time thresholds + 3h,268,257,11,689,15695,92.7,10.0

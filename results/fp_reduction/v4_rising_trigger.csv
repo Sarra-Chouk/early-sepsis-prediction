@@ -1,0 +1,6 @@
+Delta (rise needed),Septic patients,Caught,Missed,True alerts,False alerts,Non-septic patients with any false alarm %,Median warning before onset (h)
+0.0,268,247,21,667,12719,86.4,10.0
+0.05,268,211,57,466,8602,64.9,9.0
+0.1,268,170,98,353,6236,56.6,9.0
+0.15,268,134,134,267,4362,47.8,8.0
+0.2,268,111,157,204,2998,38.4,8.0

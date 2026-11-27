@@ -1,0 +1,4 @@
+Method,Septic patients,Caught,Missed,True alerts,False alerts,Non-septic patients with any false alarm %,Median warning before onset (h)
+RF start (no silence),268,243,25,2567,43302,68.3,12.0
+RF + 3h silence,268,243,25,680,12704,68.3,9.0
+RF + ICU thresholds (95%) + 3h,268,258,10,722,17857,86.6,10.0

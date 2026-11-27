@@ -1,0 +1,4 @@
+Model,Septic patients,Caught,Missed,True alerts,False alerts,Non-septic patients with any false alarm %,Median warning before onset (h)
+V4 (graph),268,249,19,696,13496,86.4,10.0
+RF (baseline),268,243,25,680,12704,68.3,9.0
+Combined RF + V4,268,244,24,692,12133,68.4,10.0

@@ -1,0 +1,14 @@
+Split,Grouped by,Group,Patients,Septic,Caught %,False alarms per patient-day,Non-septic falsely alarmed %
+Validation,ICU type,Medical,830.0,94.0,94.7,3.15,97.6
+Validation,ICU type,Surgical,836.0,27.0,63.0,0.95,58.8
+Validation,ICU type,Unknown,1384.0,147.0,97.3,3.44,97.7
+Validation,Age,50-64,888.0,65.0,93.8,2.53,83.5
+Validation,Age,65-79,1032.0,102.0,92.2,2.83,85.1
+Validation,Age,80+,472.0,39.0,87.2,2.91,92.1
+Validation,Age,<50,658.0,62.0,96.8,2.7,88.3
+Validation,Sex,Female,1243.0,100.0,92.0,2.67,86.8
+Validation,Sex,Male,1807.0,168.0,93.5,2.78,86.1
+Validation,Time in ICU,ICU hours 1-12,,,,3.81,
+Validation,Time in ICU,ICU hours 13-24,,,,2.07,
+Validation,Time in ICU,ICU hours 25-48,,,,1.89,
+Validation,Time in ICU,ICU hours 49+,,,,4.69,

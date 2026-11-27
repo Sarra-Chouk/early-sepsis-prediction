@@ -1,0 +1,10 @@
+Silence (h),Split,Septic patients,Caught,Missed,True alerts,False alerts,Non-septic patients with any false alarm %,Median warning before onset (h)
+0,Validation,268,243,25,2567,43302,68.3,12.0
+1,Validation,268,243,25,1311,23076,68.3,11.0
+2,Validation,268,242,26,897,16209,68.3,10.0
+3,Validation,268,243,25,680,12704,68.3,9.0
+4,Validation,268,242,26,543,10587,68.3,9.0
+6,Validation,268,241,27,402,8074,68.3,8.0
+8,Validation,268,241,27,322,6678,68.3,7.0
+12,Validation,268,235,33,235,5158,68.3,6.0
+24,Validation,268,143,125,143,3441,68.3,6.0

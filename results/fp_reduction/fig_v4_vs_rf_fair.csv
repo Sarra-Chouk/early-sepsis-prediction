@@ -1,0 +1,9 @@
+Hospital,Goal: catch this % of septic patients,V4 threshold needed,RF threshold needed,V4 false alerts per patient-day,RF false alerts per patient-day,V4 vs RF,Fewer false alarms
+Hospital A,70%,0.53,0.18,0.87,0.94,-7%,V4
+Hospital A,80%,0.47,0.16,1.19,1.37,-13%,V4
+Hospital A,90%,0.37,0.13,1.97,2.15,-9%,V4
+Hospital A,95%,0.3,0.11,2.93,2.86,+3%,Tie
+Hospital B,70%,0.38,0.15,1.38,1.26,+10%,RF
+Hospital B,80%,0.33,0.13,2.03,1.99,+2%,Tie
+Hospital B,90%,0.25,0.11,3.09,3.13,-1%,Tie
+Hospital B,95%,not reached,0.1,not reached,4.02,not reached,RF

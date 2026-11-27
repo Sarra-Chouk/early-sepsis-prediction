@@ -1,0 +1,3 @@
+Model,Septic patients,Caught,Missed,True alerts,False alerts,Non-septic patients with any false alarm %,Median warning before onset (h)
+V4 weighted (45x),268,249,19,696,13496,86.4,10.0
+V4 no weight (1x),268,248,20,693,13198,78.7,10.0

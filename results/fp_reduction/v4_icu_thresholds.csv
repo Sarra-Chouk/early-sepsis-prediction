@@ -1,0 +1,5 @@
+Method,Target,Septic patients,Caught,Missed,True alerts,False alerts,Non-septic patients with any false alarm %,Median warning before onset (h)
+One threshold (0.31) + 3h,,268,249,19,696,13496,86.4,10.0
+ICU thresholds (target 85%) + 3h,85.0,268,232,36,594,9269,71.9,10.0
+ICU thresholds (target 90%) + 3h,90.0,268,247,21,646,12697,82.4,10.0
+ICU thresholds (target 95%) + 3h,95.0,268,256,12,714,15835,95.8,10.0

@@ -1,0 +1,6 @@
+Method,Septic patients,Caught,Missed,True alerts,False alerts
+3h silence,268,249,19,696,13496
+3h silence + escalation >0.45,268,249,19,2203,29050
+3h silence + escalation >0.55,268,249,19,1931,22603
+3h silence + escalation >0.65,268,249,19,1732,19206
+3h silence + escalation >0.75,268,249,19,1563,17515

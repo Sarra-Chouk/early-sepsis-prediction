@@ -1,0 +1,5 @@
+Method,Septic patients,Caught,Missed,True alerts,False alerts,% hours unknown (septic),% hours unknown (non-septic)
+3h silence,268,249,19,696,13496,,
+3h silence + Unknown top 1%,268,246,22,679,13397,1.3,0.9
+3h silence + Unknown top 5%,268,243,25,655,13059,5.7,4.9
+3h silence + Unknown top 10%,268,235,33,624,12659,11.1,9.8
